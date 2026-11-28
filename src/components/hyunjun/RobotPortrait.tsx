@@ -1,5 +1,6 @@
 import { isDuoId, type RobotSpecies } from "@/game/robot/robot-catalog";
 import type { RobotForm } from "@/game/robot/robot-forms";
+import { BlueCabiArt } from "./PreviewRobotArt";
 import { LegendaryRobotArt } from "./LegendaryRobotArt";
 import { ROSTER_ART_IDS } from "./robot-art-kit";
 import { RobotRosterArt } from "./RobotRosterArt";
@@ -33,6 +34,7 @@ export function RobotPortrait({
   /** Side-view art turns to face the way it walks (+1 is right). */
   facing?: number;
 }) {
+  if (robot.id === "rb-bluecabi") return <BlueCabiArt size={size} label={label} />;
   return robot.legendary ? (
     <LegendaryRobotArt
       legend={robot.legendary}

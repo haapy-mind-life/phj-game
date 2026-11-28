@@ -93,10 +93,10 @@ export function normalizeRobots(input: unknown): RobotProgress {
     };
   }
   // The draft watch branch kept one grade for the whole watch: every starter robot it knew had
-  // it. Tira, Emblus and the rockets came later, so that old grade says nothing about them.
+  // it. Later starters, including Blue Cabi, do not inherit that grade.
   if (watchGrade > 0)
     for (const robot of ROBOTS)
-      if (robot.starter && !isRosterId(robot.id) && !isDuoId(robot.id))
+      if (robot.starter && !robot.summonOnly && !isRosterId(robot.id) && !isDuoId(robot.id))
         out.cards[robot.id] ??= { uses: 0, grade: watchGrade };
   // A full card always owns what it opens, even if an older save lost the unlocked card.
   for (const robot of ROBOTS)
@@ -197,7 +197,7 @@ export const validFusion = (p: RobotProgress, ids: readonly RobotSpeciesId[]) =>
   ids.length >= 2 &&
   ids.length <= MAX_FUSION &&
   new Set(ids).size === ids.length &&
-  ids.every((id) => isRobotId(id) && isWatchCardAvailable(p, id)) &&
+  ids.every((id) => isRobotId(id) && !robotById(id).summonOnly && isWatchCardAvailable(p, id)) &&
   (isRocketPair(ids) || !ids.some(isDuoId)) &&
   (isSpecialFusion(ids) || !ids.some(isRosterId));
 /** Records a finished fusion in the watch; members' cards and grades are untouched. */

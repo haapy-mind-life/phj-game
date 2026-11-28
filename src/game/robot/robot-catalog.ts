@@ -12,6 +12,7 @@ export type RobotSpeciesId =
   | "rb-thunder-police"
   | "rb-volcano-fire"
   | "rb-laser-sky"
+  | "rb-bluecabi"
   | RosterId
   | DuoId
   | LegendId;
@@ -48,6 +49,8 @@ export type RobotSpecies = {
   weapon: Weapon;
   /** Starter cards are stored in the watch from the start; others open after 7 uses. */
   starter: boolean;
+  /** This card can be summoned solo, but is not eligible for fusion. */
+  summonOnly?: boolean;
   /** Using this robot's card 7 times opens this card (RBQ-06 provisional answer). */
   unlocks?: RobotSpeciesId;
   /** Legendary robots are found in the world, never bought or drawn by chance. */
@@ -191,6 +194,19 @@ export const ROBOTS: readonly RobotSpecies[] = [
     weapon: { ...SWORD, name: "X 커터", range: 180, cooldownMs: 1100 },
     starter: true,
     role: "로켓의 친구 · 듀얼 로켓의 파란 쪽",
+  },
+  {
+    id: "rb-bluecabi",
+    name: "블루카비",
+    workName: "블루카비",
+    family: "police",
+    skill: "빛 검",
+    color: "#1d72ed",
+    accent: "#7fe3ff",
+    mark: "bolt",
+    weapon: SWORD,
+    starter: true,
+    summonOnly: true,
   },
 ];
 /** The six robots the watch shows first; the two others stay in the watch underneath. */

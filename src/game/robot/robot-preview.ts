@@ -3,7 +3,7 @@
  * They are not robot species: no card, no save field, no summon, fusion, army or legend slot.
  * Their ids are deliberately outside `RobotSpeciesId`, so `isRobotId` and save normalizing drop them.
  */
-export type PreviewRobotId = "pv-bluecabi" | "pv-golden-kaldkeite";
+export type PreviewRobotId = "pv-golden-kaldkeite";
 
 export type PreviewRobot = {
   id: PreviewRobotId;
@@ -18,13 +18,6 @@ export type PreviewRobot = {
 };
 
 export const PREVIEW_ROBOTS: readonly PreviewRobot[] = [
-  {
-    id: "pv-bluecabi",
-    workName: "블루카비",
-    name: "푸른 번개 경찰 로봇",
-    about: "경찰 모자와 작은 사이렌 두 개, 번개 무늬를 단 파란 경찰 로봇이야.",
-    forms: ["로봇", "경찰차"],
-  },
   {
     id: "pv-golden-kaldkeite",
     workName: "황금 칼드케이트",
