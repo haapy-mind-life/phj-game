@@ -130,7 +130,7 @@ async function cureAll(g, reach) {
       const others = page.getByRole("group", { name: "다른 로봇 카드" });
       assert.deepEqual(
         await others.locator("[data-card]").evaluateAll((els) => els.map((e) => e.dataset.card)),
-        ["rb-volcano-fire", "rb-laser-sky", "rb-rocket", "rb-rocket-x", "rb-bluecabi"],
+        ["rb-volcano-fire", "rb-laser-sky", "rb-rocket", "rb-rocket-x"],
       );
       assert.equal(await main.locator("svg[data-roster]").count(), 6, "six own bodies on cards");
       await shot("01-watch-cards");
@@ -141,31 +141,14 @@ async function cureAll(g, reach) {
       await btn("소환 시계 닫기").click();
       pass(name, "AC-03 featured six first, the other two kept below");
 
-      // Golden Kaldkeite remains a preview; Blue Cabi is now a real summon card.
       await openWatch("🃏 소환");
-      const soon = page.getByRole("group", { name: "곧 만날 로봇" });
+      assert.equal(await page.getByRole("group", { name: "곧 만날 로봇" }).count(), 0);
+      const newCards = page.getByRole("group", { name: "새로 소환할 수 있는 로봇 카드" });
       assert.deepEqual(
-        await soon
-          .locator("[data-preview-card]")
-          .evaluateAll((els) => els.map((e) => e.dataset.previewCard)),
-        ["pv-golden-kaldkeite"],
+        await newCards.locator("[data-card]").evaluateAll((els) => els.map((e) => e.dataset.card)),
+        ["rb-bluecabi", "rb-golden-kaldkeite"],
       );
-      assert.equal(await soon.locator("[data-card]").count(), 0, "preview robots are not cards");
-      const goBefore = await page.locator(".hj-watch-go").first().textContent();
-      await btn("황금 칼드케이트 미리보기").click();
-      const detail = page.locator('[data-preview-detail="pv-golden-kaldkeite"]');
-      await detail.waitFor();
-      assert.match(await detail.textContent(), /변신 9가지/);
-      assert.equal(await page.locator(".hj-watch-go").first().textContent(), goBefore);
-      await detail.scrollIntoViewIfNeeded();
-      await shot("01b-watch-preview");
-      const wide = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
-      assert.ok(wide <= 0, `page is ${wide}px too wide with the preview open`);
       await btn("소환 시계 닫기").click();
-      assert.ok(!JSON.stringify((await saved()).robots || {}).includes("pv-"), "nothing saved");
-      pass(name, "B6 Golden Kaldkeite stays a preview, with no card or save");
 
       // AC-22: an old save still holds everything, with no version change.
       let s = await saved();
@@ -173,17 +156,25 @@ async function cureAll(g, reach) {
       assert.deepEqual(s.robots.cards["rb-police"], OLD_CARDS["rb-police"]);
       assert.equal(s.money, 3000);
 
-      await summon("블루카비");
-      assert.equal(await attr("data-team"), "rb-bluecabi");
-      s = await saved();
-      assert.deepEqual(s.robots.cards["rb-bluecabi"], { uses: 0, grade: 0 });
-      assert.deepEqual(s.robots.cards["rb-police"], OLD_CARDS["rb-police"]);
-      assert.equal(s.money, 3000);
-      assert.equal(await page.locator(".hj-form-button").count(), 0);
-      await openWatch("💥 합체");
-      assert.equal(await btn("합체: 블루카비").count(), 0);
-      await btn("소환 시계 닫기").click();
-      pass(name, "Blue Cabi summons in an existing save without changing fusion or other cards");
+      for (const [robotName, id] of [
+        ["블루카비", "rb-bluecabi"],
+        ["황금 칼드케이트", "rb-golden-kaldkeite"],
+      ]) {
+        await summon(robotName);
+        assert.equal(await attr("data-team"), id);
+        s = await saved();
+        assert.deepEqual(s.robots.cards[id], { uses: 0, grade: 0 });
+        assert.deepEqual(s.robots.cards["rb-police"], OLD_CARDS["rb-police"]);
+        assert.equal(s.money, 3000);
+        assert.equal(await page.locator(".hj-form-button").count(), 0);
+        await openWatch("💥 합체");
+        assert.equal(await btn(`합체: ${robotName}`).count(), 0);
+        await btn("소환 시계 닫기").click();
+      }
+      pass(
+        name,
+        "Both new cards summon in an existing save without changing fusion or other cards",
+      );
 
       // AC-08/10: Tira's card matches the world robot; egg ↔ robot both ways.
       await summon("티라");

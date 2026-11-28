@@ -9,7 +9,6 @@ import {
   normalizeRobots,
   validFusion,
 } from "./robot-engine.ts";
-import { PREVIEW_ROBOTS } from "./robot-preview.ts";
 
 test("Blue Cabi is a distinct summon card for new and existing saves", () => {
   const id = "rb-bluecabi";
@@ -32,8 +31,4 @@ test("summoning Blue Cabi does not add a fusion or change the army and legendary
   assert.equal(ARMY.length, 100);
   assert.ok(ARMY.every((member) => member.species !== id));
   assert.equal(LEGENDS.length, 6);
-  assert.deepEqual(
-    PREVIEW_ROBOTS.map((robot) => robot.workName),
-    ["황금 칼드케이트"],
-  );
 });

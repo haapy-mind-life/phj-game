@@ -1,5 +1,3 @@
-import type { PreviewRobotId } from "@/game/robot/robot-preview";
-
 // Blue Cabi and Golden Kaldkeite artwork, drawn from the 2026-11-08 concept sheets
 // (docs/robot-fusion/2026-11-08-blue-gold). Machine visor only, never a human face.
 const OUT = "#0d1f45";
@@ -89,24 +87,9 @@ function GoldenKaldkeite() {
   );
 }
 
-export function PreviewRobotArt({
-  id,
-  size = 46,
-  label,
-}: {
-  id: PreviewRobotId;
-  size?: number;
-  label: string;
-}) {
+export function GoldenKaldkeiteArt({ size, label }: { size: number; label: string }) {
   return (
-    <svg
-      viewBox="0 0 120 120"
-      width={size}
-      height={size}
-      role="img"
-      aria-label={label}
-      data-preview-art={id}
-    >
+    <svg viewBox="0 0 120 120" width={size} height={size} role="img" aria-label={label}>
       <GoldenKaldkeite />
     </svg>
   );
