@@ -13,6 +13,7 @@ export type RobotSpeciesId =
   | "rb-volcano-fire"
   | "rb-laser-sky"
   | "rb-bluecabi"
+  | "rb-golden-kaldkeite"
   | RosterId
   | DuoId
   | LegendId;
@@ -202,6 +203,19 @@ export const ROBOTS: readonly RobotSpecies[] = [
     family: "police",
     skill: "빛 검",
     color: "#1d72ed",
+    accent: "#7fe3ff",
+    mark: "bolt",
+    weapon: SWORD,
+    starter: true,
+    summonOnly: true,
+  },
+  {
+    id: "rb-golden-kaldkeite",
+    name: "황금 칼드케이트",
+    workName: "황금 칼드케이트",
+    family: "police",
+    skill: "빛 검",
+    color: "#ffc42e",
     accent: "#7fe3ff",
     mark: "bolt",
     weapon: SWORD,

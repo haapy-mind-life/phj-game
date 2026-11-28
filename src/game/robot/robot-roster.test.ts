@@ -87,8 +87,8 @@ test("AC-04 the six legends are unchanged", () => {
 });
 
 test("AC-05 the original species, later starters and Blue Cabi have unique ids", () => {
-  assert.equal(ALL_ROBOTS.length, 17);
-  assert.equal(new Set(ROBOT_IDS).size, 17);
+  assert.equal(ALL_ROBOTS.length, 18);
+  assert.equal(new Set(ROBOT_IDS).size, 18);
   for (const id of OLD_12) assert.ok(isRobotId(id), id);
   assert.ok(isRobotId("rb-tira") && isRobotId("rb-emblus"));
   assert.ok(isRobotId("rb-rocket") && isRobotId("rb-rocket-x"));
