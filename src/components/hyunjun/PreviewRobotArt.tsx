@@ -1,10 +1,18 @@
 import type { PreviewRobotId } from "@/game/robot/robot-preview";
 
-// Card-size pictures for the "coming soon" robots, drawn from the 2026-11-08 concept sheets
+// Blue Cabi and Golden Kaldkeite artwork, drawn from the 2026-11-08 concept sheets
 // (docs/robot-fusion/2026-11-08-blue-gold). Machine visor only, never a human face.
 const OUT = "#0d1f45";
 
 /** Blue Cabi: pointed jaw, police-cap helmet with a lightning badge, two small sirens, small wings. */
+export function BlueCabiArt({ size, label }: { size: number; label: string }) {
+  return (
+    <svg viewBox="0 0 120 120" width={size} height={size} role="img" aria-label={label}>
+      <BlueCabi />
+    </svg>
+  );
+}
+
 function BlueCabi() {
   return (
     <g stroke={OUT} strokeWidth={4} strokeLinejoin="round" strokeLinecap="round">
@@ -99,7 +107,7 @@ export function PreviewRobotArt({
       aria-label={label}
       data-preview-art={id}
     >
-      {id === "pv-bluecabi" ? <BlueCabi /> : <GoldenKaldkeite />}
+      <GoldenKaldkeite />
     </svg>
   );
 }

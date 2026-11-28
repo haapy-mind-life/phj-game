@@ -66,7 +66,7 @@ export function RobotWatch({
     onSplit: () => void;
   };
 }) {
-  const available = ALL_ROBOTS.filter((r) => isWatchCardAvailable(progress, r.id));
+  const available = ALL_ROBOTS.filter((r) => !r.summonOnly && isWatchCardAvailable(progress, r.id));
   const [selected, setSelected] = useState<RobotSpeciesId>(team[0] ?? "rb-police");
   const [picks, setPicks] = useState<RobotSpeciesId[]>([]);
   // "Coming soon" robots have their own state: they are pictures, never a summon choice.

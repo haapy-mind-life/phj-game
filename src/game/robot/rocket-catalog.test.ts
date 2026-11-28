@@ -40,11 +40,11 @@ test("RD-AT-01 Rocket and Rocket X are two different robots with their own looks
   }
 });
 
-test("the catalog grows by exactly the two rockets: 8+2 regular, 6 legends, 16 in all", () => {
-  assert.equal(ROBOTS.length, 10);
+test("the catalog keeps the two rockets and six legends alongside the new summon card", () => {
+  assert.equal(ROBOTS.length, 11);
   assert.equal(LEGENDS.length, 6);
-  assert.equal(ALL_ROBOTS.length, 16);
-  assert.equal(new Set(ALL_ROBOTS.map((r) => r.id)).size, 16);
+  assert.equal(ALL_ROBOTS.length, 17);
+  assert.equal(new Set(ALL_ROBOTS.map((r) => r.id)).size, 17);
 });
 
 test("RD-AT-17 the featured six and legends stay as they were", () => {
