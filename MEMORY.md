@@ -133,3 +133,79 @@
 4. **병합됨**: #59 `.env` 추적 해제, #60 블루카비·황금 칼드케이트 설계 문서(2026-11-12), #62·#63 Lovable 제거(2026-11-13, 이제 Lovable은 쓰지 않는다).
 5. **결정됨 (2026-11-14)**: 합체 10초 유지(B2), 로켓 카드 위치 유지(B3), 롤러코스터를 큰 게임 `lg-21`로 추가·카트 목록 41개(B5, 2026-11-15), 기존 「박현준 게임」 브랜드 유지(B7), `legacy/park-runner-game` 삭제(C7). 이전 OPEN 요청은 `17_KID_REQUESTS_ISLANDS_TOWN.md`와 `08_DECISIONS.md`.
 6. **정리**: C3(PR #39 브랜치 삭제)·C5(가족 성능 검사 기준: 감속 없음, 이동 30fps 이상, 혼자 실행) 완료. 독립 리뷰(A4)는 Codex 402라 Claude `/code-review`로 대신해 6건을 고쳤다(PR #64, 계획 문서 A4). 남은 정리 거리(시간 코드 중복, `seeded()`)도 정리했다(D2).
+
+## 로컬 전용 에이전트 키트 (2026-10-11, 푸시 금지)
+
+- `.local-toolkits/`(git 제외)에 P61/P65의 prompt·ux·arch 키트 전체 복사. 설명은 `.local-toolkits/README.local.md`, 에이전트 지침은 `CLAUDE.local.md`·`AGENTS.override.md`(둘 다 git 제외).
+- public 저장소이므로 키트 내용을 커밋/PR에 넣지 않는다. 이 MEMORY.md 변경은 **로컬 미커밋 상태로 유지**하고 push하지 않는다.
+
+
+## 2026-11-01 카트 허브 M1 — 로컬 구현·검증, 미커밋
+
+- 작업 방식: 사용자 요청에 따라 서브 에이전트 없이 순차 진행. 토큰 절약을 위해 관련 파일/검사 위주로 확인하고 마감 시 이 문서를 갱신한다.
+- 기준: 로컬 HEAD 및 조회한 원격 main `e965bbb040427fec78fd68cec111716444562e82`. 기능 브랜치 `feat/phj-kart-hub-20261101`. 기존 MEMORY 수정·미추적 자료는 보존했다. commit/push/PR/merge/배포는 하지 않았다.
+- 새 `/kart` 허브: 월드·러너 큰 시작 버튼 2개, 큰 게임 20+미니게임 20 기획 목록, 필터·가로 스와이프·화살표. 기존 `/` 진입은 유지. 일반 앱 파일 라우터와 `src/pages-entry.tsx`의 Pages 라우터 모두 등록했으며 Pages 주소는 `#/kart`다.
+- 실제 실행 구분: 월드·러너 2개는 플레이 가능, 집·농장 2개는 기존 기능 연결, 나머지 36개는 준비 중(실행 라우트 없음). 로봇·기존 미니게임의 월드 기능을 신규 독립 게임 완료로 표시하지 않는다. 일반 합체 최대 3대 등 기존 엔진은 유지한다.
+- 구조: `src/game/kart-catalog.ts`, `KartHub.tsx`, `kart.css`, `src/routes/kart.tsx`, 양쪽 라우터, 공통 Shell의 카트 링크. 기존 저장 키·version:3·지갑·정산 엔진을 변경하지 않았다. 복귀는 기존 안전 위치 기억을 사용하며, 호수 잠수 중 카트 링크를 누르면 기본 시작 위치로 돌아오도록 한다. 탑승·실내·전투 임시 상태를 완전히 복원하는 기능은 추가하지 않았다.
+- 검증 PASS: `npm test` 156/156, `npx tsc --noEmit`, 변경 파일 ESLint, 일반 build, build:pages. Pages 번들 크기 경고는 남아 있다. 전체 lint는 착수 당시 기존 미추적 `scripts/capture-concept-audit.cjs` 포맷 오류 14건/경고 8건으로 FAIL이었으며 해당 파일은 수정하지 않았다.
+- 새 `scripts/verify-kart-hub.cjs`: headless Chromium 360/390/1280 폭에서 40개 목록·필터·터치 스와이프·44px 주요 터치 목표·준비 중 카드 무동작·집/농장 왕복·월드 직접 이동/위치 복귀·러너 실행/중단·보상 재정산 방지·뒤로가기/앞으로가기/새로고침·가로 화면 전환·저장 자산 보존·runtime 오류 없음 PASS. 카드 보조 텍스트의 페이지 가로 넘침과 필터 변경 시 목록 위치 문제를 수정했다.
+- 기존 `scripts/verify-robot-world.cjs`: 폰/태블릿 소환·따라오기/탑승·2/3단 합체·무기/악당·구조/체포·7회 강화·저장 복구·지도/건물/자동차 전환 PASS. 이번 슬라이스의 군단 전용·가족방 브라우저 검사와 삼성 브라우저/S Pen/현준이 실기기 UAT는 NOT_RUN이다.
+- 증거: `docs/verification/2026-11-01-kart-hub/`의 results.json, hub-360/390/1280.png, world-360.png, robot-regression.log. 허브 3개 폭과 360px 월드 스크린샷을 직접 확인했다. 검증은 Node v24.16.0 및 기존 설치 의존성으로 수행했다.
+- 다음 단계: 보호자가 실제 기기에서 허브 진입·선택·복귀를 확인하고 결과에 따라 조정한다. 루트 첫 화면 변경, 신작·12대 합체·전설 증원/재소환·이동형 온실·입장료·공개 대전은 이번 범위에 포함하지 않았다.
+
+
+## 2026-11-01 마감 — 카트 허브 main 반영 + 땅콩 톡톡 후속 슬라이스
+
+- 사용자 지시: 메인 반영(commit/push/merge), 다음 작업 진행, 마감 시 MEMORY.md 갱신. 서브 에이전트 없이 순차 진행했다. 기존 미커밋 자료는 보존했으며 로컬 전용 내용을 포함한 이 문서는 공개 커밋에서 제외했다.
+- M1: `5221b3c` → [PR #43](https://github.com/haapy-mind-life/phj-game/pull/43), 두 PR CI 성공 후 병합 SHA `c687bf92c2fdbbd67f9bf32e7518fc4be0817da7`. Pages 배포 run `41285896830` 성공.
+- 후속 M2 일부: `6cc8acd` → [PR #44](https://github.com/haapy-mind-life/phj-game/pull/44), 두 PR CI 성공 후 병합 SHA `20e26427041bb69a5bcdccc06150e03d0dd7358e`. PR CI runs `41286470836` / `41286470833` 성공. [main Pages run 41286541555](https://github.com/haapy-mind-life/phj-game/actions/runs/41286541555) 빌드·배포 성공. 로컬 main과 origin/main 모두 `20e2642`다. main 직접 push·이력 재작성은 하지 않았다.
+- 새 실제 놀이: `박현준 땅콩 톡톡`(`mn-08`), 앱 `/peanuts`, [공개 게임](https://haapy-mind-life.github.io/phj-game/#/peanuts). 2/3/4조각의 서로 다른 순서를 입력해 60초 안에 땅콩 8개를 꺼낸다. 3회 오입력/시간 초과 종료, 일시정지·탭 숨김/blur 시 시간 정지, 성공/실패·재도전·카트 복귀가 있다. 큰 게임 `lg-10`과 구분한다.
+- 저장: 기존 `settle-mini`와 세션 장부를 재사용한다. `miniBest.peanuts`만 기본값 0으로 추가하고 키 `hyunjun-game-v2`와 version:3, 기존 차량·집·로봇·농장·러너/미니 기록을 보존한다. 끝난 세션은 점수당 4별코인/완료 보너스를 1회 정산한다. 미완료 이탈·새로고침에는 이번 보상을 주지 않으며 기존 자산을 차감하지 않는다.
+- 구현 핵심: `peanut-engine.ts` / `PeanutGame.tsx` / `peanuts.css` / 양쪽 라우터. 프레임 시간 계산에서 React 지연 갱신 함수가 변경된 변수를 읽는 문제를 발견해 경과 시간을 먼저 고정했다. 2초 진행 시 실제 남은 시간이 약 2초 줄어드는 브라우저 검사로 확인했다. 미니 화면은 자체 카트 복귀를 사용해 하단 고정 월드 복귀와 겹치지 않게 했다.
+- 카탈로그 최종 상태: 총 40(큰 20+미니 20), 플레이 가능 3(월드·러너·땅콩), 기존 기능 연결 2(집·농장), 준비 중 35. 기존 월드 로봇/미니 기능과 신작 독립 게임 완료를 혼동하지 않는다.
+- 검증 PASS: 단위 테스트 161/161, 최종 TypeScript/변경 파일 lint/일반 build/Pages build. PR 원격 전체 lint도 통과했다. 기존 미추적 capture-concept-audit.cjs는 건드리지 않아 로컬 전체 lint의 기존 포맷 오류는 그대로다. 번들 크기 경고도 남아 있다.
+- 브라우저 PASS: `scripts/verify-peanuts.cjs` 360/390/1280에서 실제 터치/클릭, 성공·실패·시간 초과·카운트다운 속도·정지/재개·blur·재도전·정산 1회·중도 이탈·새로고침·최고기록·기존 자산 보존. `verify-kart-hub.cjs`도 세 폭에서 월드 직접 이동/위치 복귀·러너 실행/중단·집/농장 연결·스와이프·역사/새로고침 회귀 PASS.
+- 라이브 확인 PASS: Pages 배포 성공 후 공개 URL에서 위 두 스크립트를 다시 실행했고 모두 360/390/1280 PASS. 실제 공개 카탈로그에서 땅콩이 플레이 가능인 것과 신규 게임·기존 월드/러너 동작을 확인했다. 결과/스크린샷은 `/tmp/phj-peanuts-live`, `/tmp/phj-kart-live`; 커밋된 로컬 화면 증거는 `docs/verification/2026-11-01-peanuts/`와 `docs/verification/2026-11-01-kart-hub/`다.
+- NOT_RUN: 삼성 브라우저·S Pen·현준이 실기기 UAT. 이번 후속 슬라이스에서 가족방/군단 전용 브라우저 검사는 재실행하지 않았다. 앞선 M1의 기존 로봇 시계 회귀 PASS 기록은 별도다.
+- 다음 한 단계(제안): M2의 신규 큰 게임 1개를 완결한다(예: 방 깨기, 서로 다른 3개 방의 조작·목표·재도전·귀환). 이번에는 M2 전체나 큰 게임을 완료했다고 주장하지 않는다. 12대 합체·전설 증원/재소환·이동형 온실·입장료/공개 대결은 후속 범위다.
+
+
+## 2026-11-01 마감 — M2 큰 게임: 박현준 방 깨기
+
+- 사용자 '다음 단계'에 따라 신규 큰 게임 lg-11을 완성했다. 서브 에이전트 없이 순차 진행했으며 기존 미커밋 자료와 로컬 전용 MEMORY 내용은 보존했다. 이 문서는 공개 커밋에서 제외했다.
+- 구현 커밋 `fd9aed92a82e6e279a14378b70f10c3696b7ee9c`, [PR #45](https://github.com/haapy-mind-life/phj-game/pull/45). PR CI `41287784292` / Pages PR CI `41287784310` 모두 성공 후 merge. 최종 main SHA `6bc756fc1ad9b7d710c669c94f82b42692ecd36f`; 로컬 main과 origin/main 동기화 완료. [Pages run 41287880751](https://github.com/haapy-mind-life/phj-game/actions/runs/41287880751) 빌드·배포 성공. main 직접 push·이력 재작성 없음.
+- [공개 게임](https://haapy-mind-life.github.io/phj-game/#/rooms): /rooms를 일반 앱/Pages 라우터에 모두 등록했다. 열쇠를 직접 주워 문 열기 → 상자를 밀어 발판에 놓기 → 3초 빨강/4초 초록 신호에 맞춰 다리 건너기의 서로 다른 3개 방이다. 벽/잠긴 문/상자 충돌을 판정하며 키보드와 큰 방향 버튼으로 실제 격자 이동한다.
+- 실패·복구: 빨간불에 다리 진입 또는 다리 위에서 빨강으로 전환되면 실패. 현재 방만 재도전하며 앞선 방을 다시 요구하지 않는다. 정지/탭 숨김/blur는 신호도 정지한다. 새로고침·중도 이탈은 첫 방부터, 미완주 보상 없음. 다시 완주할 때는 새 세션을 생성한다.
+- 저장·보상: 기존 키 hyunjun-game-v2와 version:3 유지. roomEscapeBest를 기본값0으로 추가하고 기존 settledActivities 장부에서 세 방 완주만 40별코인을 1회 정산한다. 기존 차량·집·로봇·농장·러너·땅콩/미니 기록 보존. 기존 엔진/가족방 서비스 변경 없음.
+- UX: 모바일 설명과 지도 크기를 조정해 360/390/1280 첫 화면에 이동 버튼이 들어오도록 했다. 주요 조작 44px 이상. 스크린샷 검증 중 시간 경과로 신호가 바뀌는 테스트 변동은 브라우저 시계를 고정하고 명시적으로 전진시켜 해결했다. 실제 게임의 신호는 실시간이다.
+- 검증 PASS: 단위 테스트 167/167, 최종 TypeScript, 변경 파일 lint, 일반 build, Pages build, 원격 PR CI의 전체 lint. 로컬 전체 lint는 이전 미추적 capture-concept-audit.cjs 포맷 오류가 남아 있으며 해당 파일은 수정하지 않았다. 기존 번들 크기 경고도 남아 있다.
+- 브라우저 PASS: verify-room-escape.cjs에서 360/390 터치 및 1280 키보드로 잠긴 문·키 수집·실제 상자 밀기·현재 방 리셋·빨강 진입/전환 실패·신호 정지/blur·재도전·세 방 완주·정산1회·중도 이탈/새로고침/역사 이동·기존 자산 보존·화면 폭/버튼 크기·runtime 오류 없음 확인. 기존 verify-kart-hub.cjs와 verify-peanuts.cjs도 세 폭 회귀 PASS.
+- 라이브 PASS: 배포 성공 후 공개 URL에서 verify-room-escape.cjs를 재실행해 360/390/1280 모두 PASS. 결과/화면은 /tmp/phj-rooms-live. 커밋된 로컬 증거는 docs/verification/2026-11-01-rooms/의 results.json, key-360.png, crate-390.png, bridge-390.png, won-1280.png. 휴대폰과 태블릿 화면을 직접 확인했다.
+- 카탈로그: 큰20+미니20 총40 유지. 플레이 가능4(월드·러너·방 깨기·땅콩), 기존 기능 연결2(집·농장), 준비 중34. 신규 큰 게임1개와 미니1개가 각기 다른 규칙의 실제 루프를 가진 M2 구현 범위를 충족한다. 40개 완성은 아니다.
+- NOT_RUN: 삼성 브라우저·S Pen·현준이 실기기 UAT, 이번 변경의 가족방/로봇 군단 전용 브라우저 재검사. 기존 허브·땅콩 회귀와 단위 시험 결과와 구분한다.
+- 다음 한 단계(제안): M3 이동형 온실 농장. 기존 /greenhouse·plots·작물·지갑을 유지하면서 캐릭터가 밭까지 직접 걸어가 심기/물주기/수확하도록 확장한다. 12대 합체·전설 증원/재소환·유료 입장·공개 대전은 여전히 후속/미결정 범위다.
+
+
+## 2026-11-01 마감 — M3 이동형 온실 농장
+
+- 사용자 '다음 단계 진행'에 따라 온실 슬라이스를 완성했다. 서브 에이전트 없이 순차 작업했다. 기존 미커밋 자료와 로컬 전용 MEMORY 내용은 보존했으며 이 문서는 공개 커밋에서 제외했다.
+- 구현 커밋 `d2f7b77d354896d71408997026defe9e3be9e40f`, [PR #46](https://github.com/haapy-mind-life/phj-game/pull/46). PR CI `41289840267` / Pages PR CI `41289840143` 모두 성공 후 병합. 최종 main SHA `38b87371ef566730b6cbe45f0f46bafc9552bd34`; 로컬 main과 origin/main 동기화. [Pages run 41289935062](https://github.com/haapy-mind-life/phj-game/actions/runs/41289935062) 빌드·배포 성공. main 직접 push/이력 재작성 없음.
+- [공개 온실](https://haapy-mind-life.github.io/phj-game/#/greenhouse): 기존 Farm 화면을 여섯 밭·통로·입구가 있는 온실로 확장했다. 기존 /greenhouse와 월드 포털/Pages 경로를 유지한다. 기존 캐릭터/의상과 Joystick/useMovement를 사용해 손가락·키보드로 실제 이동한다. 밭은 장애물이므로 통로로 다닌다.
+- 상호작용: 밭 그림은 선택만 한다. 선택 밭의 82단위 안, 통로 위에서 행동 버튼/E로 심기·물주기·수확한다. 멀리선 안내만, 돈 부족이면 무료 무를 안내한다. 도구/물방울/수확 연출과 500ms 중복 입력 방지를 추가했다. 입구 근처에서는 온실 밖으로 나가며 카트 복귀도 가능하다.
+- 터치 검증 중 조이스틱 드래그 후 호환 click이 생략되는 사례를 발견했다. 밭 선택은 touch/pen pointerup에도 반영하도록 수정했다. 선택만 하므로 중복 선택은 저장을 바꾸지 않는다. 작물 그림은 버튼 터치를 가리지 않게 하고 기존 큰 작물 글꼴을 밭 크기에 맞췄다. 캐릭터 발 위치와 이름 배치도 조정했다.
+- 저장/경제: 기존 6 plots, crop/water/gold, 씨앗 가격, 수확 횟수, 5번째/황금 작물 보너스와 수확 배율1.5를 그대로 재사용한다. WorldAction/reducer/저장 스키마는 변경하지 않았다. 키 hyunjun-game-v2와 version:3 유지. 위치·선택·연출은 임시 상태이며 이동은 저장을 쓰지 않고 새로고침/재입장 때 입구에서 시작한다. 기존 차량·집·로봇·러너·미니/방 깨기 기록 보존.
+- 검증 PASS: 단위 테스트170/170(6밭 접근성, 통로/충돌, 긴 프레임 제한, 거리 게이트, 기존 작물/황금 수확/중복 지급/새로고침 호환), 최종 TypeScript/변경 파일 lint/일반 build/Pages build, 원격 PR CI의 전체 lint. 로컬 전체 lint의 기존 미추적 capture-concept-audit.cjs 오류와 기존 번들 크기 경고는 그대로다.
+- 브라우저 PASS: verify-greenhouse.cjs의 360/390 실제 CDP 터치 조이스틱, 1280 키보드로 먼 거리 무변경·유료 씨앗 부족/무료 작물·통로/밭 충돌·물주기 연출·일반/5번째/기존 황금 수확·유료 씨앗 차감·연속 입력·손 떼기/cancel/blur 정지·출입/카트/역사/새로고침·기존 자산 보존을 확인했다. verify-kart-hub.cjs 세 폭 왕복/저장 회귀도 PASS.
+- 라이브 PASS: 배포 성공 후 공개 URL에서 verify-greenhouse.cjs를 재실행해 세 폭 모두 PASS. 라이브 결과/화면 /tmp/phj-greenhouse-live. 커밋된 화면 증거 docs/verification/2026-11-01-greenhouse/의 results.json, arrival-360.png, watering-390.png, arrival-1280.png. 휴대폰/태블릿 화면을 직접 확인했다.
+- 카탈로그: lg-08을 기존 연결에서 플레이 가능으로 승격했다. 총40(큰20+미니20), 플레이 가능5(월드·러너·온실·방 깨기·땅콩), 기존 연결1(집), 준비 중34. 새 게임 수를 늘린 것으로 중복 계산하지 않는다. M3 전체의 집/러너 확장을 완료한 것은 아니다.
+- NOT_RUN: 삼성 브라우저·S Pen·현준이 실기기 UAT. 이번 변경에서 가족방/로봇 군단/방 깨기/땅콩 전용 브라우저 검사는 재실행하지 않았다. 서버/가족방/로봇 엔진은 변경하지 않았다.
+- 다음 한 단계(제안): P0 요구인 전설 로봇 위치 힌트부터 추가한다. 기존 6종·해금 기록·월드 위치 계산을 보존하면서 실제 방향/거리를 보여 주는 좁은 M4 선행 슬라이스다. M3 하우스/러너 변종과 6~12대 합체, 전설 증원·거대 재소환 조건, 입장료/공개 대결은 후속/미결정 범위로 유지한다.
+
+
+## 2026-11-01 저녁 — 문서·저장소 정리와 src/game 폴더 재구성 병합
+
+- [PR #48](https://github.com/haapy-mind-life/phj-game/pull/48) 병합 `4171228`, Pages run `41297519869` 성공. 문서 목록은 `docs/README.md`, 옮긴 문서는 `docs/archive/`·`docs/requirements/`(옛 `note.md`), 링크 검사는 `npm run check:docs`. 위 "다음 작업" 6번(문서 정리)은 완료. 사용하지 않는 `HomeButton`·`MovePad` 삭제, 중복 워크플로 `hyunjun-ci.yml` 삭제.
+- [PR #50](https://github.com/haapy-mind-life/phj-game/pull/50) 병합 `37199ae`, Pages run `41306377144` 성공: `src/game`을 `world`·`robot`·`play`·`economy`·`family`로 묶음. 테스트 수 동일(파일 41, `family-permissions` 제외 170 통과), 브라우저 `verify-robot-army`·`kart-hub`·`peanuts`·`room-escape`·`greenhouse` PASS. 이 절 위의 `src/game/<파일>` 경로는 하위 폴더 경로로 읽는다.
+- `src/lib/family-permissions.test.ts`는 이 PC에서 멈춰 실패한다(건드리지 않은 main에서도 멈추거나 실패). CI에서는 통과. 원인은 미확정이며, 이 테스트 외 170개는 통과.
+- [PR #47](https://github.com/haapy-mind-life/phj-game/pull/47) 전설 로봇 힌트 병합 `97cc3dc`, Pages run `41303900884` 성공, 공개 URL에서 힌트 6개 확인(390px). 시계 ⭐ 전설 탭에 못 찾은 로봇만 표시. PR #49로 문서 목록의 #47 상태 수정(`46a134e`).
+- 로컬 worktree `phj-game-cleanup`·`phj-game-hints`·`phj-game-tidy`·`phj-game-src-folders`와 해당 브랜치는 삭제함. NOT_RUN: 삼성 브라우저·S Pen·현준이 실기기.
