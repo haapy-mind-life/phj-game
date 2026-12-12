@@ -1180,6 +1180,7 @@ export function Village() {
                       // side art agree with it.
                       facing={1}
                       dualCountdown={robot.dualCountdown}
+                      giant={robot.actor.giant === true}
                     />
                   ) : driving ? (
                     <CarArt car={carById(carId)} size={98} />

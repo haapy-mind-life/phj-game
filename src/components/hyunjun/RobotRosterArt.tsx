@@ -578,3 +578,97 @@ export function SpecialFusionArt({
     </svg>
   );
 }
+
+// ── 전설 엠블러스 로켓 ── Emblus's body, Rocket's red arm and gold wing on the left, Rocket X's
+// blue arm and fin on the right, a gold legend crown and the antidote rocket blade.
+const LR = { red: "#d8322c", gold: "#f4c542", blue: "#1f4fb8", cyan: "#22d3ee", black: "#1d222b" };
+const legendArm = (main: string, trim: string) =>
+  G(r(16, 58, 42, 38, main, 6), r(24, 50, 26, 8, trim, 2), r(26, 96, 22, 50, main, 5));
+const legendRocketBlade = (x = 163, y = 112) =>
+  G(
+    p(
+      `M${x - 9} ${y - 2} L${x - 6} ${y - 96} L${x} ${y - 114} L${x + 6} ${y - 96} L${x + 9} ${y - 2} Z`,
+      E.green,
+    ),
+    l(`M${x} ${y - 10} V${y - 100}`, "#d6ffe6", 2.5),
+    p(`M${x - 9} ${y - 50} L${x - 20} ${y - 38} L${x - 9} ${y - 36} Z`, LR.red, OUT, 1.6),
+    p(`M${x + 9} ${y - 50} L${x + 20} ${y - 38} L${x + 9} ${y - 36} Z`, LR.blue, OUT, 1.6),
+    r(x - 20, y - 4, 40, 9, LR.gold, 3),
+    r(x - 5, y + 5, 10, 22, E.dark, 2),
+  );
+export function LegendFusionArt({
+  grades,
+  weaponOut,
+  moving,
+  size,
+  label,
+  phase,
+}: {
+  grades: number[];
+  weaponOut: boolean;
+  moving: boolean;
+  size: number;
+  label: string;
+  phase: string;
+}) {
+  const goldWing = p("M40 70 L-2 40 L8 62 L-10 68 L12 82 L2 94 L40 98 Z", LR.gold);
+  const blueFin = G(
+    p("M160 74 L208 46 L194 76 L214 98 L160 100 Z", LR.blue),
+    l("M168 84 L198 66 M168 92 L204 92", LR.cyan, 2),
+  );
+  return (
+    <svg
+      className={`hj-fused hj-roster stage-3 phase-${phase}${moving ? " moving" : ""}${weaponOut ? " weapon-out" : ""}`}
+      viewBox="-20 -24 260 246"
+      width={size}
+      height={(size * 246) / 260}
+      role="img"
+      aria-label={label}
+      data-fusion="3"
+      data-fusion-kind="legend"
+      data-fusion-phase={phase}
+      data-part-body="rb-emblus"
+      data-part-arm-l="rb-rocket"
+      data-part-arm-r="rb-rocket-x"
+      data-weapon={weaponOut ? "drawn" : "stowed"}
+    >
+      <ellipse className="hj-faura" cx="100" cy="110" rx="128" ry="124" fill="#ffe27a33" />
+      {shadow(100, 210, 74)}
+      <g className="hj-fbody">
+        <g className="hj-fpart hj-fpart-wings">
+          {goldWing}
+          {blueFin}
+        </g>
+        <g className="hj-fpart hj-fpart-legs">
+          <g className="hj-fleg hj-fleg-l">{emLeg()}</g>
+          <g className="hj-fleg hj-fleg-r">{flip(emLeg())}</g>
+        </g>
+        <g className="hj-fpart hj-fpart-torso">
+          {emTorso(plus(100, 130, 11, E.green))}
+          {gradeMark(Math.max(...grades, 0), 62, 122, 76)}
+        </g>
+        <g className="hj-fpart hj-fpart-arms">
+          <g className="hj-farm hj-farm-l" data-legend-part="rocket-arm">
+            {legendArm(LR.red, LR.gold)}
+            {c(37, 152, 11, LR.gold)}
+          </g>
+          <g className="hj-farm hj-farm-r" data-legend-part="rocket-x-arm">
+            {flip(legendArm(LR.blue, LR.cyan))}
+            <g className="hj-roster-weapon">{heldAt(legendRocketBlade())}</g>
+            {c(163, 152, 11, LR.cyan)}
+          </g>
+        </g>
+        <g className="hj-fpart hj-fpart-head">
+          {emHead()}
+          <g data-legend-part="crown">
+            {p("M80 30 L86 10 L94 24 L100 4 L106 24 L114 10 L120 30 Z", LR.gold)}
+            {c(100, 18, 3.5, LR.red, OUT, 1.2)}
+          </g>
+        </g>
+      </g>
+      {phase === "assembling" && (
+        <circle className="hj-fflash" cx="100" cy="120" r="120" fill="#fffbe0" />
+      )}
+    </svg>
+  );
+}

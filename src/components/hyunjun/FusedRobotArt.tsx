@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { RobotSpecies } from "@/game/robot/robot-catalog";
-import { isSpecialFusion } from "@/game/robot/robot-engine";
-import { SpecialFusionArt } from "./RobotRosterArt";
+import { isLegendFusion, isSpecialFusion } from "@/game/robot/robot-engine";
+import { LegendFusionArt, SpecialFusionArt } from "./RobotRosterArt";
 import "./robot-fusion.css";
 
 // One combined fusion robot: a single skeleton where each body part comes from a team member and
@@ -739,6 +739,17 @@ export function FusedRobotArt({
   const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, "");
   const core = team[0];
   if (!core) return <svg role="img" aria-label={label} width={size} height={size} />;
+  if (isLegendFusion(team.map((m) => m.id)))
+    return (
+      <LegendFusionArt
+        grades={grades}
+        weaponOut={weaponOut}
+        moving={moving}
+        size={size}
+        label={label}
+        phase={phase}
+      />
+    );
   if (isSpecialFusion(team.map((m) => m.id)))
     return (
       <SpecialFusionArt

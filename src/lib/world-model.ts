@@ -421,7 +421,7 @@ export type WorldAction =
   | { type: "remove-decor"; index: number }
   | { type: "robot-meet" | "robot-card" | "robot-upgrade"; id: RobotSpeciesId }
   | { type: "robot-win"; win: number }
-  | { type: "robot-fuse"; ids: RobotSpeciesId[] }
+  | { type: "robot-fuse"; ids: RobotSpeciesId[]; giant?: boolean }
   | { type: "robot-mission"; mode: "rescue" | "thief" | "cure"; n: number }
   | { type: "robot-discover"; id: RobotSpeciesId }
   | { type: "robot-army"; kind: "massFusions" | "bossWins" | "minionWaves"; n: number }
@@ -446,7 +446,7 @@ export function reduceWorld(state: GameState, action: WorldAction): GameState {
           : action.type === "robot-win"
             ? winBattle(state.robots, action.win)
             : action.type === "robot-fuse"
-              ? recordFusion(state.robots, action.ids)
+              ? recordFusion(state.robots, action.ids, action.giant === true)
               : missionReward(state.robots, action.mode, action.n);
     return robots === state.robots ? state : { ...state, robots };
   }

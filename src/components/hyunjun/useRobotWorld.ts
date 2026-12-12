@@ -16,6 +16,10 @@ import {
   WORKSHOP,
   WORKSHOP_RANGE,
   DUO_IDS,
+  GIANT_MAX,
+  GIANT_MIN,
+  GIANT_NAME,
+  LEGEND_TRIO_NAME,
   isRocketPair,
   robotById,
   type RobotMissionMode,
@@ -28,12 +32,14 @@ import {
   freshVillain,
   gradeOf,
   hitVillain,
+  isLegendFusion,
   isSpecialFusion,
   isWatchCardAvailable,
   resolveStrike,
   teamPower,
   teamWeapon,
   validFusion,
+  validGiantFusion,
   villainMaxHp,
   type RobotProgress,
 } from "@/game/robot/robot-engine";
@@ -105,6 +111,8 @@ export type RobotActor = {
   form: RobotForm;
   /** Dual Rocket's fusion clock while the rockets fuse. Never saved either. */
   dual?: RocketDualState | undefined;
+  /** The 대왕 로봇: 3 to 15 picked robots as one giant body. Never saved. */
+  giant?: boolean | undefined;
 };
 export type StrikeEffect = { kind: string; from: Point; to: Point; hit: boolean; at: number };
 /** `id` ties delayed mission steps to the mission that started them. */
@@ -344,23 +352,29 @@ export function useRobotWorld({
     later(SUMMON_MS, () => setActor((a) => (a ? { ...a, phase: "active" } : a)));
     message(`${robotName(robotById(id), robots)} 소환! 로봇에 탔어. 조이스틱으로 직접 움직여 봐!`);
   };
-  const fuse = (picked: RobotSpeciesId[]) => {
+  /** `giant` builds the 대왕 로봇 from 3 to 15 picked robots; otherwise a 2·3 fusion. */
+  const fuse = (picked: RobotSpeciesId[], giant = false) => {
     if (!allowed) return;
     if (actor?.phase === "dualFusing") {
       message("듀얼 로켓이 합체하는 중이야! 끝날 때까지 기다리거나 합체를 멈춰 줘.");
       setWatchOpen(false);
       return;
     }
-    if (!validFusion(robots, picked)) {
-      message("시계에서 서로 다른 로봇을 2개 또는 3개 골라 줘!");
+    if (giant ? !validGiantFusion(robots, picked) : !validFusion(robots, picked)) {
+      message(
+        giant
+          ? `대왕 로봇은 서로 다른 로봇을 ${GIANT_MIN}개에서 ${GIANT_MAX}개까지 골라 줘!`
+          : "시계에서 서로 다른 로봇을 2개 또는 3개 골라 줘!",
+      );
       return;
     }
-    if (isRocketPair(picked)) {
+    if (!giant && isRocketPair(picked)) {
       fuseRockets();
       return;
     }
-    const ids = fusionOrder(picked);
-    const special = isSpecialFusion(ids);
+    const ids = giant ? [...picked] : fusionOrder(picked);
+    const special = !giant && isSpecialFusion(ids);
+    const legend = !giant && isLegendFusion(ids);
     for (const id of ids) dispatch({ type: "robot-meet", id });
     clearTimers();
     // The first fusion of a summon adds the members' energy; later ones keep the energy the
@@ -378,21 +392,30 @@ export function useRobotWorld({
       pos: center,
       others: ids,
       form: "robot",
+      giant,
     });
     setWatchOpen(false);
     message(
-      special
-        ? "특수 합체 시작! 티라 머리는 엠블러스 가슴으로, 꼬리와 손발은 해독 칼로!"
-        : `${ids.length}단 합체 시작! ${ids.map((id) => robotById(id).name).join(" + ")}`,
+      giant
+        ? `${GIANT_NAME} 합체 시작! 로봇 ${ids.length}대가 모여서 한 몸이 돼 👑`
+        : legend
+          ? "전설 특수 합체 시작! 엠블러스 몸에 로켓은 빨간 팔, 로켓 X는 파란 팔로!"
+          : special
+            ? "특수 합체 시작! 티라 머리는 엠블러스 가슴으로, 꼬리와 손발은 해독 칼로!"
+            : `${ids.length}단 합체 시작! ${ids.map((id) => robotById(id).name).join(" + ")}`,
     );
     later(GATHER_MS, () => setActor((a) => (a ? { ...a, phase: "assembling", others: [] } : a)));
     later(GATHER_MS + ASSEMBLE_MS, () => {
-      dispatch({ type: "robot-fuse", ids });
+      dispatch({ type: "robot-fuse", ids, giant });
       setActor((a) => (a ? { ...a, phase: "active" } : a));
       message(
-        special
-          ? `특수 합체 완성! 엠블러스가 ${teamWeapon(ids).name}을 들었어 🟢 힘 ${teamPower(robots, ids)}`
-          : `${ids.length}단 합체 완성! 한 몸이 된 합체 로봇이야 💥 힘 ${teamPower(robots, ids)} · ${teamWeapon(ids).name}`,
+        giant
+          ? `${GIANT_NAME} 완성! 로봇 ${ids.length}대가 한 몸이 됐어 👑 힘 ${teamPower(robots, ids)} · ${teamWeapon(ids, true).name}`
+          : legend
+            ? `전설 특수 합체 완성! ${LEGEND_TRIO_NAME}가 ${teamWeapon(ids).name}을 들었어 🌟 힘 ${teamPower(robots, ids)}`
+            : special
+              ? `특수 합체 완성! 엠블러스가 ${teamWeapon(ids).name}을 들었어 🟢 힘 ${teamPower(robots, ids)}`
+              : `${ids.length}단 합체 완성! 한 몸이 된 합체 로봇이야 💥 힘 ${teamPower(robots, ids)} · ${teamWeapon(ids).name}`,
       );
     });
   };
@@ -481,7 +504,7 @@ export function useRobotWorld({
     // Dual Rocket may be driving as the dual car; both rockets step out as robots.
     setActor({ ...actor, phase: "splitting", others, form: "robot", dual: undefined });
     later(SPLIT_MS, () =>
-      setActor((a) => (a ? { ...a, team: [core], phase: "returning", others } : a)),
+      setActor((a) => (a ? { ...a, team: [core], phase: "returning", others, giant: false } : a)),
     );
     later(SPLIT_MS + RETURN_MS, () =>
       setActor((a) => (a ? { ...a, phase: "active", others: [] } : a)),
@@ -542,7 +565,7 @@ export function useRobotWorld({
       message("도둑 로봇이 별코인 자루를 들고 서쪽 들판으로 도망갔어! 경찰 로봇과 잡아 보자!");
     }
   };
-  const weapon = team.length ? teamWeapon(team) : null;
+  const weapon = team.length ? teamWeapon(team, actor?.giant === true) : null;
   // The weapon aims at the nearest job, so a far swing is honestly "too far". The antidote only
   // ever aims at infected robots and other weapons never do, so nothing else can count as a cure.
   const nearestJob = (now: number): Job | null => {
