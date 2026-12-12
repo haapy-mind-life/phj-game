@@ -4,16 +4,26 @@ import {
   GRADES,
   ALL_ROBOTS,
   FEATURED_MAIN,
+  GIANT_MAX,
+  GIANT_MIN,
+  GIANT_NAME,
+  LEGEND_TRIO_NAME,
   LEGENDS,
-  MAX_FUSION,
   ROBOTS,
   isDuoId,
   isRosterId,
   type RobotMissionMode,
   type RobotSpeciesId,
 } from "@/game/robot/robot-catalog";
-import { gradeOf, isWatchCardAvailable, type RobotProgress } from "@/game/robot/robot-engine";
+import {
+  canPickForFusion,
+  gradeOf,
+  isLegendFusion,
+  isWatchCardAvailable,
+  type RobotProgress,
+} from "@/game/robot/robot-engine";
 import { FusedRobotArt } from "./FusedRobotArt";
+import { GiantFusionArt } from "./GiantArt";
 import { RobotPortrait } from "./RobotPortrait";
 import { DualRocketArt } from "./RocketDuoArt";
 
@@ -48,7 +58,8 @@ export function RobotWatch({
   team: RobotSpeciesId[];
   mode: "follow" | "ride" | null;
   onSummon: (id: RobotSpeciesId) => void;
-  onFuse: (ids: RobotSpeciesId[]) => void;
+  /** `giant` makes the 대왕 로봇 from 3 to 15 robots instead of a 2·3 fusion. */
+  onFuse: (ids: RobotSpeciesId[], giant: boolean) => void;
   onSplit: () => void;
   onMode: (mode: "follow" | "ride") => void;
   onRecall: () => void;
@@ -71,21 +82,29 @@ export function RobotWatch({
   const chosen = ALL_ROBOTS.find((r) => r.id === selected)!;
   const uses = progress.cards[selected]?.uses ?? 0;
   const roles = picks.length > 2 ? ROLES_3 : ROLES_2;
-  const specialPick = picks.some(isRosterId);
-  const rocketPick = picks.some(isDuoId);
-  // Tira + Emblus and Rocket + Rocket X fuse only with each other, so the other cards rest
-  // while one of a pair is picked.
-  const pairGroup = (id: RobotSpeciesId) => (isRosterId(id) ? "roster" : isDuoId(id) ? "duo" : "");
+  // 대왕 로봇 mode: any 3 to 15 robots, pairs and legends included, become one giant.
+  const [giantMode, setGiantMode] = useState(false);
+  const legendPick = !giantMode && picks.includes("rb-emblus") && picks.some(isDuoId);
+  const specialPick = !giantMode && !legendPick && picks.some(isRosterId);
+  const rocketPick = !giantMode && !legendPick && picks.some(isDuoId);
+  const legendReady = legendPick && isLegendFusion(picks);
+  // Tira + Emblus, Rocket + Rocket X and Emblus + both rockets are fixed teams, so the other
+  // cards rest while one of them is being built.
   const pickBlocked = (id: RobotSpeciesId) =>
-    picks.length > 0 && !picks.includes(id) && pairGroup(id) !== pairGroup(picks[0]!);
+    giantMode ? !picks.includes(id) && picks.length >= GIANT_MAX : !canPickForFusion(picks, id);
   const togglePick = (id: RobotSpeciesId) =>
     setPicks((p) =>
-      p.includes(id)
-        ? p.filter((x) => x !== id)
-        : p.length < MAX_FUSION && !pickBlocked(id)
-          ? [...p, id]
-          : p,
+      p.includes(id) ? p.filter((x) => x !== id) : pickBlocked(id) ? p : [...p, id],
     );
+  const switchGiant = (on: boolean) => {
+    setGiantMode(on);
+    setPicks([]);
+  };
+  const canFuse = giantMode
+    ? picks.length >= GIANT_MIN
+    : picks.length >= 2 &&
+      (!legendPick || legendReady) &&
+      !(picks.length === 2 && picks.includes("rb-emblus") && picks.some(isDuoId));
   const summonCard = (r: (typeof ROBOTS)[number]) => {
     const open = isWatchCardAvailable(progress, r.id);
     return (
@@ -138,6 +157,11 @@ export function RobotWatch({
             ))}
           </span>
           <small>⚔ {chosen.weapon.name}</small>
+          {chosen.abilities && (
+            <small data-abilities={chosen.abilities.length}>
+              ✨ 기능 {chosen.abilities.length}가지: {chosen.abilities.join(" · ")}
+            </small>
+          )}
         </div>
         <div className="hj-watch-tabs" role="tablist">
           {(
@@ -188,12 +212,35 @@ export function RobotWatch({
         )}
         {tab === "fuse" && (
           <>
+            <div className="hj-watch-row" role="group" aria-label="합체 종류">
+              <button
+                className={giantMode ? "" : "chosen"}
+                aria-pressed={!giantMode}
+                onClick={() => switchGiant(false)}
+              >
+                💥 2·3단 합체
+              </button>
+              <button
+                className={giantMode ? "chosen" : ""}
+                aria-pressed={giantMode}
+                onClick={() => switchGiant(true)}
+                data-giant-mode={giantMode ? "on" : "off"}
+              >
+                👑 {GIANT_NAME} 합체
+              </button>
+            </div>
             <p className="hj-watch-help">
-              {specialPick
-                ? "티라와 엠블러스는 둘이 특수 합체해! 티라 머리는 가슴, 꼬리와 손발은 해독 칼이 돼."
-                : rocketPick
-                  ? "로켓과 로켓 X는 둘이 듀얼 로켓으로 합체해! 10초 동안 준비 → 에너지 연결 → 합체 변형 → 완성."
-                  : "로봇을 2개 또는 3개 눌러 봐! 처음 고른 로봇이 머리·몸, 두 번째가 팔·무기, 세 번째가 다리·날개가 돼."}
+              {giantMode
+                ? `${GIANT_NAME}는 로봇을 ${GIANT_MIN}개에서 ${GIANT_MAX}개까지 골라서 한 몸으로 합체해! 지금 ${picks.length}개 골랐어.`
+                : legendPick
+                  ? `엠블러스·로켓·로켓 X는 셋이 전설 특수 합체해! 엠블러스 몸에 로켓은 빨간 팔, 로켓 X는 파란 팔이 돼.${legendReady ? "" : " 남은 로봇을 마저 골라 줘."}`
+                  : specialPick
+                    ? picks.length === 1 && picks[0] === "rb-emblus"
+                      ? "엠블러스는 티라와 특수 합체, 로켓·로켓 X와 셋이 전설 특수 합체를 해!"
+                      : "티라와 엠블러스는 둘이 특수 합체해! 티라 머리는 가슴, 꼬리와 손발은 해독 칼이 돼."
+                    : rocketPick
+                      ? "로켓과 로켓 X는 둘이 듀얼 로켓으로 합체해! 엠블러스까지 고르면 셋이 전설 특수 합체야."
+                      : "로봇을 2개 또는 3개 눌러 봐! 처음 고른 로봇이 머리·몸, 두 번째가 팔·무기, 세 번째가 다리·날개가 돼."}
             </p>
             <div className="hj-watch-cards" role="group" aria-label="합체할 로봇 고르기">
               {available.map((r) => {
@@ -212,38 +259,72 @@ export function RobotWatch({
                     <b>{r.name}</b>
                     <small>
                       {at >= 0
-                        ? specialPick
-                          ? r.id === "rb-emblus"
-                            ? "몸·손"
-                            : "가슴·해독 칼"
-                          : rocketPick
-                            ? r.id === "rb-rocket"
-                              ? "빨간 쪽"
-                              : "파란 쪽"
-                            : `${at + 1}. ${roles[at]}`
-                        : isRosterId(r.id)
-                          ? "특수 합체"
-                          : isDuoId(r.id)
-                            ? "듀얼 합체"
-                            : "고르기"}
+                        ? giantMode
+                          ? `👑 ${at + 1}번째`
+                          : legendPick
+                            ? r.id === "rb-emblus"
+                              ? "몸·가슴"
+                              : r.id === "rb-rocket"
+                                ? "빨간 팔·날개"
+                                : "파란 팔·날개"
+                            : specialPick
+                              ? r.id === "rb-emblus"
+                                ? "몸·손"
+                                : "가슴·해독 칼"
+                              : rocketPick
+                                ? r.id === "rb-rocket"
+                                  ? "빨간 쪽"
+                                  : "파란 쪽"
+                                : `${at + 1}. ${roles[at]}`
+                        : giantMode
+                          ? "고르기"
+                          : r.id === "rb-emblus"
+                            ? "특수·전설"
+                            : isRosterId(r.id)
+                              ? "특수 합체"
+                              : isDuoId(r.id)
+                                ? "듀얼·전설"
+                                : "고르기"}
                     </small>
                   </button>
                 );
               })}
             </div>
-            {picks.length >= 2 && rocketPick ? (
+            {giantMode ? (
+              picks.length >= GIANT_MIN && (
+                <div className="hj-watch-fuse-preview">
+                  <GiantFusionArt
+                    phase="giant"
+                    partColors={Array.from(
+                      { length: 12 },
+                      (_, i) => ALL_ROBOTS.find((r) => r.id === picks[i % picks.length])!.color,
+                    )}
+                    legends={picks.flatMap(
+                      (id) => ALL_ROBOTS.find((r) => r.id === id)!.legendary ?? [],
+                    )}
+                    weaponOut={false}
+                    size={170}
+                    label={`${GIANT_NAME} 미리보기 (${picks.length}대)`}
+                  />
+                </div>
+              )
+            ) : picks.length >= 2 && rocketPick ? (
               <div className="hj-watch-fuse-preview">
                 <DualRocketArt size={150} label="듀얼 로켓 미리보기" />
               </div>
             ) : (
-              picks.length >= 2 && (
+              canFuse && (
                 <div className="hj-watch-fuse-preview">
                   <FusedRobotArt
                     team={picks.map((id) => ALL_ROBOTS.find((r) => r.id === id)!)}
                     grades={picks.map((id) => gradeOf(progress, id))}
                     weaponOut={false}
                     size={150}
-                    label={`${picks.length}단 합체 미리보기`}
+                    label={
+                      legendReady
+                        ? `${LEGEND_TRIO_NAME} 미리보기`
+                        : `${picks.length}단 합체 미리보기`
+                    }
                     phase="fused"
                   />
                 </div>
@@ -251,19 +332,25 @@ export function RobotWatch({
             )}
             <button
               className="hj-watch-go"
-              disabled={picks.length < 2}
-              onClick={() => onFuse(picks)}
+              disabled={!canFuse}
+              onClick={() => onFuse(picks, giantMode)}
             >
-              💥{" "}
-              {picks.length >= 2
-                ? specialPick
-                  ? "특수 합체 시작!"
-                  : rocketPick
-                    ? "듀얼 로켓 합체 시작!"
-                    : `${picks.length}단 합체 시작!`
-                : specialPick || rocketPick
-                  ? "짝꿍 로봇을 골라 줘"
-                  : "2개 이상 골라 줘"}
+              {giantMode ? "👑" : "💥"}{" "}
+              {giantMode
+                ? canFuse
+                  ? `${GIANT_NAME} 합체 시작! (${picks.length}대)`
+                  : `${GIANT_MIN}개 이상 골라 줘`
+                : canFuse
+                  ? legendReady
+                    ? "전설 특수 합체 시작!"
+                    : specialPick
+                      ? "특수 합체 시작!"
+                      : rocketPick
+                        ? "듀얼 로켓 합체 시작!"
+                        : `${picks.length}단 합체 시작!`
+                  : specialPick || rocketPick || legendPick
+                    ? "짝꿍 로봇을 골라 줘"
+                    : "2개 이상 골라 줘"}
             </button>
             {team.length > 1 && (
               <button className="hj-watch-row-button" onClick={onSplit}>

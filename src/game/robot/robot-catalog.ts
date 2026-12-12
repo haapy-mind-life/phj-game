@@ -14,6 +14,7 @@ export type RobotSpeciesId =
   | "rb-laser-sky"
   | "rb-bluecabi"
   | "rb-golden-kaldkeite"
+  | "rb-trax"
   | RosterId
   | DuoId
   | LegendId;
@@ -23,6 +24,11 @@ export type RosterId = "rb-tira" | "rb-emblus";
  * Dual Rocket. Like Tira and Emblus they are not in the hundred-robot army. */
 export type DuoId = "rb-rocket" | "rb-rocket-x";
 export const DUO_IDS: readonly DuoId[] = ["rb-rocket", "rb-rocket-x"];
+/** Emblus, Rocket and Rocket X as one legendary body (Hyunjun's request, 2026-12-12). Emblus is
+ * the body, Rocket the red arm and wing, Rocket X the blue arm and wing, in this order. */
+export const LEGEND_TRIO: readonly RobotSpeciesId[] = ["rb-emblus", "rb-rocket", "rb-rocket-x"];
+/** Working name until Hyunjun names it. */
+export const LEGEND_TRIO_NAME = "전설 엠블러스 로켓";
 /** The six legendary robots (requirements v3 RA-102): their own robots, not the six above. */
 export type LegendId =
   "lg-shield" | "lg-wing" | "lg-deep" | "lg-steel" | "lg-thunder" | "lg-guardian";
@@ -60,6 +66,8 @@ export type RobotSpecies = {
   role?: string;
   /** Where to look for a legend, shown in the watch until it is found. */
   hint?: string;
+  /** Extra abilities Hyunjun named for this robot, shown in the watch (rb-trax has 3 of 10). */
+  abilities?: readonly string[];
   /** World size against a regular robot (cards stay one size so they stay readable). */
   worldScale?: number;
 };
@@ -196,6 +204,35 @@ export const ROBOTS: readonly RobotSpecies[] = [
     starter: true,
     role: "로켓의 친구 · 듀얼 로켓의 파란 쪽",
   },
+  // Hyunjun's train robot (2026-12-12): a long train on small wheels. A regular robot: summon,
+  // 2·3 fusion and the giant.
+  {
+    id: "rb-trax",
+    name: "기관 트랙스",
+    workName: "기관 트랙스",
+    family: "rescue",
+    skill: "레일 스케이트",
+    color: "#2f8a4e",
+    accent: "#f4c542",
+    mark: "none",
+    weapon: { ...CANNON, name: "권총", range: 250, cooldownMs: 1000 },
+    starter: true,
+    role: "기차 로봇 · 레일 스케이트와 권총",
+    // Trax's 10 abilities: the first 5 are Hyunjun's (2026-12-12); he asked us to make up the
+    // other 5, so they are provisional until he renames them.
+    abilities: [
+      "레일 스케이트",
+      "총알",
+      "권총",
+      "대포",
+      "물대포",
+      "기적 소리",
+      "연결 고리 끌기",
+      "터널 돌진",
+      "신호등 방패",
+      "선로 깔기",
+    ],
+  },
   {
     id: "rb-bluecabi",
     name: "블루카비",
@@ -239,6 +276,18 @@ export const ANTIDOTE_SWORD: Weapon = {
   range: 240,
   cooldownMs: 900,
 };
+/** Emblus + Rocket + Rocket X: the antidote blade with a rocket on each side, so the legendary
+ * fusion can still cure the mist. */
+export const LEGEND_ROCKET_SWORD: Weapon = {
+  name: "전설 해독 로켓 칼",
+  kind: "antidote",
+  range: 300,
+  cooldownMs: 800,
+};
+/** The giant fusion picks 3 to 15 robots from the watch (Hyunjun, 2026-12-12). */
+export const GIANT_MIN = 3;
+export const GIANT_MAX = 15;
+export const GIANT_NAME = "대왕 로봇";
 // Legend names are working names until Hyunjun names them (RAQ-06). Each one fights with an
 // existing weapon kind so strikes and effects work unchanged, and lends a family look to 2·3
 // robot fusions.
@@ -340,6 +389,9 @@ export const ROBOT_IDS: readonly string[] = ALL_ROBOTS.map((r) => r.id);
 export const robotById = (id: RobotSpeciesId) => ALL_ROBOTS.find((r) => r.id === id)!;
 export const isRosterId = (v: unknown): v is RosterId => v === "rb-tira" || v === "rb-emblus";
 export const isDuoId = (v: unknown): v is DuoId => v === "rb-rocket" || v === "rb-rocket-x";
+/** Exactly Emblus, Rocket and Rocket X, in any order. */
+export const isLegendTrio = (ids: readonly unknown[]) =>
+  ids.length === 3 && LEGEND_TRIO.every((id) => ids.includes(id));
 /** Exactly Rocket and Rocket X, in either order. */
 export const isRocketPair = (ids: readonly unknown[]) =>
   ids.length === 2 && ids.includes("rb-rocket") && ids.includes("rb-rocket-x");

@@ -1,19 +1,55 @@
 import type { CSSProperties } from "react";
 import type { Point } from "@/game/world/adventure";
-import { isRocketPair, type RobotSpecies } from "@/game/robot/robot-catalog";
+import { isRocketPair, type LegendId, type RobotSpecies } from "@/game/robot/robot-catalog";
 import type { RobotForm } from "@/game/robot/robot-forms";
 import type { DualStep } from "@/game/robot/rocket-dual";
 import { FusedRobotArt } from "./FusedRobotArt";
+import { GiantFusionArt } from "./GiantArt";
 import { SummonBeamArt } from "./MissionArt";
 import { RobotPortrait } from "./RobotPortrait";
 import { DualFusionStage, DualRocketArt } from "./RocketDuoArt";
 import type { ActorPhase } from "./useRobotWorld";
 
-const GATHER_FROM = [
+const GATHER_NEAR = [
   { x: -150, y: 0 },
   { x: 150, y: 0 },
   { x: 0, y: -150 },
 ];
+/** Up to three members walk in from the sides and top; a giant's 4 to 15 come from a ring. */
+const gatherFrom = (i: number, n: number) =>
+  n <= 3
+    ? GATHER_NEAR[i]!
+    : {
+        x: Math.round(Math.cos((2 * Math.PI * i) / n) * 190),
+        y: Math.round(Math.sin((2 * Math.PI * i) / n) * 120),
+      };
+/** The 대왕 로봇's 12 parts take the members' colours in turn; legends add their parts. */
+function GiantTeamArt({
+  team,
+  phase,
+  weaponOut,
+  label,
+}: {
+  team: RobotSpecies[];
+  phase: "assembling" | "giant" | "splitting";
+  weaponOut: boolean;
+  label: string;
+}) {
+  const colors = Array.from({ length: 12 }, (_, i) => team[i % team.length]!.color);
+  const legends = team.flatMap((r) => (r.legendary ? [r.legendary as LegendId] : []));
+  return (
+    <div className="hj-solo-row" data-giant-team={team.length}>
+      <GiantFusionArt
+        phase={phase}
+        partColors={colors}
+        legends={legends}
+        weaponOut={weaponOut}
+        size={Math.min(300, 220 + team.length * 6)}
+        label={label}
+      />
+    </div>
+  );
+}
 /**
  * The summoned robot as one world actor, in every phase. Its engine state is written to data-*
  * attributes so browser checks assert the game state, not just the picture.
@@ -33,6 +69,7 @@ export function RobotActorView({
   form = "robot",
   facing = -1,
   dualCountdown = null,
+  giant = false,
 }: {
   team: RobotSpecies[];
   others: RobotSpecies[];
@@ -49,6 +86,8 @@ export function RobotActorView({
   facing?: number;
   /** Rocket + Rocket X while their 10 s fusion runs. */
   dualCountdown?: { step: DualStep; seconds: number } | null;
+  /** The 대왕 로봇 made from 3 to 15 picked robots. */
+  giant?: boolean;
 }) {
   const core = team[0];
   if (!core) return null;
@@ -73,6 +112,7 @@ export function RobotActorView({
       data-weapon={weaponOut ? "drawn" : "stowed"}
       data-fusion-phase={fusionPhase}
       data-form={form}
+      data-giant={giant ? "yes" : "no"}
       data-x={Math.round(world.x)}
       data-y={Math.round(world.y)}
       style={style}
@@ -111,8 +151,8 @@ export function RobotActorView({
               className="hj-gather-member"
               style={
                 {
-                  "--gx": `${GATHER_FROM[i]!.x}px`,
-                  "--gy": `${GATHER_FROM[i]!.y}px`,
+                  "--gx": `${gatherFrom(i, others.length).x}px`,
+                  "--gy": `${gatherFrom(i, others.length).y}px`,
                 } as CSSProperties
               }
             >
@@ -120,6 +160,13 @@ export function RobotActorView({
             </div>
           ))}
         </div>
+      ) : giant && phase !== "returning" ? (
+        <GiantTeamArt
+          team={phase === "splitting" ? [core, ...others] : team}
+          phase={phase === "assembling" || phase === "splitting" ? phase : "giant"}
+          weaponOut={weaponOut}
+          label={label}
+        />
       ) : phase === "assembling" || phase === "splitting" ? (
         <FusedRobotArt
           key={phase}

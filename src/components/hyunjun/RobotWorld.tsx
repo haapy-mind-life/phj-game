@@ -63,6 +63,7 @@ export function RobotWorld({
           form={actor.form}
           facing={robot.facing}
           dualCountdown={robot.dualCountdown}
+          giant={actor.giant === true}
         />
       )}
       {near(WORKSHOP) && (
