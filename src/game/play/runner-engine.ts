@@ -3,7 +3,12 @@ import type { PlayerCombatState } from "./runner-types.ts";
 export type RunMode = "easy" | "challenge";
 export type RunPhase = "ready" | "running" | "paused" | "clear" | "over";
 export type Activity =
-  "none" | "ladder-ready" | "ladder-up" | "ladder-top" | "ladder-down" | "crane";
+  | "none"
+  | "ladder-ready"
+  | "ladder-up"
+  | "ladder-top"
+  | "ladder-down"
+  | "crane";
 export type Hazard = {
   id: number;
   x: number;

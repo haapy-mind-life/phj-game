@@ -9,14 +9,7 @@ import { isWalkable } from "../world/adventure.ts";
 test("one actor has exactly one scene and patrols avoid blocked ground", () => {
   const s = migrateSave({ companions: ["dad"], guests: ["friend-home"] });
   assert.equal(actorScene(ACTORS[0]!, s, "world"), "world");
-  assert.equal(
-    actorScene(
-      ACTORS.find((a) => a.id === "friend-home")!,
-      s,
-      "world",
-    ),
-    "home",
-  );
+  assert.equal(actorScene(ACTORS.find((a) => a.id === "friend-home")!, s, "world"), "home");
   for (const a of ACTORS.filter((a) => a.kind === "friend"))
     for (let t = 0; t < 120; t += 3) assert.ok(isWalkable(patrolPosition(a, t)), a.id);
 });
