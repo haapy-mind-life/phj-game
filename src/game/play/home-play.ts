@@ -97,7 +97,9 @@ const int = (v: unknown, max: number) =>
 export function readHomeSave(raw: unknown): HomeSave {
   const base = newHomeSave();
   if (!raw || typeof raw !== "object") return base;
-  const o = raw as Record<string, unknown>;
+  const o = raw as Partial<
+    Record<"coins" | "clock" | "bins" | "filled" | "food" | "pets", unknown>
+  >;
   const bins = BINS.map((b) => b.id).filter(
     (id) => binById(id).starter || (Array.isArray(o.bins) && o.bins.includes(id)),
   );
@@ -110,7 +112,9 @@ export function readHomeSave(raw: unknown): HomeSave {
     if (int(filledRaw[id], BIN_SIZE)) filled[id] = int(filledRaw[id], BIN_SIZE);
   const pets: Pet[] = [];
   if (Array.isArray(o.pets))
-    for (const p of o.pets as Record<string, unknown>[]) {
+    for (const p of o.pets as Partial<
+      Record<"kind" | "full" | "happy" | "care" | "level", unknown>
+    >[]) {
       if (!p || !PETS.some((x) => x.kind === p.kind) || pets.some((x) => x.kind === p.kind))
         continue;
       pets.push({

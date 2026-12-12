@@ -90,7 +90,7 @@ const isOne = <T extends string>(list: readonly { id: T }[], v: unknown): v is T
 export function readSpaceSave(raw: unknown): SpaceSave {
   const base = newSpaceSave();
   if (!raw || typeof raw !== "object") return base;
-  const o = raw as Record<string, unknown>;
+  const o = raw as Partial<Record<"rocket" | "companion" | "flags" | "finds", unknown>>;
   const planets = (v: unknown) =>
     Array.isArray(v) ? PLANETS.map((p) => p.id).filter((id) => v.includes(id)) : [];
   return {
