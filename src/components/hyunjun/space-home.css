@@ -1,0 +1,329 @@
+/* 러너 우주 여행 + 우리 집 놀이 */
+.sp-card,
+.hp-card {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 24px;
+  background: #fffaf0;
+  box-shadow: 0 6px 18px #0001;
+}
+.sp-card h3 {
+  margin: 14px 0 8px;
+}
+.sp-flagmap,
+.sp-pick,
+.hp-tabs,
+.hp-bins,
+.hp-shop,
+.hp-pets,
+.hp-friends,
+.sp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sp-flagmap button,
+.sp-pick button,
+.hp-bins button,
+.hp-shop button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 112px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 3px solid transparent;
+  border-radius: 18px;
+  background: #fff;
+}
+.sp-flagmap button[aria-pressed="true"],
+.sp-pick button[aria-pressed="true"],
+.hp-bins button[aria-pressed="true"],
+.hp-tabs button[aria-pressed="true"],
+.hp-friends button[aria-pressed="true"] {
+  border-color: #5b8def;
+  background: #eaf1ff;
+}
+.sp-planet-emoji {
+  font-size: 34px;
+}
+.sp-count,
+.hp-wallet,
+.hp-note,
+.hp-clocks {
+  margin: 8px 0;
+}
+.sp-launch {
+  margin-top: 14px;
+}
+.sp-flight {
+  position: relative;
+  height: 220px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #101830;
+}
+.sp-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#ffe9a8 1px, transparent 1.5px);
+  background-size:
+    40px 40px,
+    63px 63px;
+  background-position:
+    0 0,
+    20px 30px;
+  animation: sp-stars 1.2s linear infinite;
+}
+@keyframes sp-stars {
+  to {
+    background-position:
+      -40px 0,
+      -43px 30px;
+  }
+}
+.sp-target {
+  position: absolute;
+  right: 14px;
+  top: 60px;
+  font-size: 72px;
+}
+.sp-fly {
+  position: absolute;
+  top: 80px;
+}
+.sp-rocket-on .sp-flame {
+  animation: sp-flame 0.15s ease-in-out infinite alternate;
+  transform-origin: 18px 30px;
+}
+@keyframes sp-flame {
+  to {
+    transform: scaleX(1.5);
+  }
+}
+.sp-progress {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+}
+.sp-surface {
+  position: relative;
+  height: 260px;
+  overflow: hidden;
+  border-radius: 20px;
+}
+.sp-sky-planet {
+  position: absolute;
+  right: 20px;
+  top: 14px;
+  font-size: 40px;
+}
+.sp-planted {
+  position: absolute;
+  left: 22%;
+  bottom: 70px;
+}
+.sp-parked {
+  position: absolute;
+  right: 18px;
+  bottom: 70px;
+  transform: rotate(-90deg);
+}
+.sp-walker {
+  position: absolute;
+  bottom: 40px;
+  left: 30%;
+  display: flex;
+  align-items: flex-end;
+  animation: sp-walk 6s ease-in-out infinite alternate;
+}
+.sp-player {
+  width: 96px;
+  height: 128px;
+}
+.sp-follow {
+  margin-left: -6px;
+  animation: sp-hop 0.5s ease-in-out infinite alternate;
+}
+@keyframes sp-walk {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(80px);
+  }
+}
+@keyframes sp-hop {
+  to {
+    transform: translateY(-6px);
+  }
+}
+.sp-bot-lamp {
+  animation: sp-blink 1s steps(2) infinite;
+}
+@keyframes sp-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+.sp-actions {
+  margin-top: 12px;
+}
+.hp-tabs button,
+.hp-friends button {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 3px solid transparent;
+  border-radius: 16px;
+  background: #fff;
+}
+.hp-bins span,
+.hp-shop span {
+  font-size: 30px;
+}
+.hp-fill {
+  display: block;
+  width: 90px;
+  height: 10px;
+  border-radius: 6px;
+  background: #eee;
+  overflow: hidden;
+}
+.hp-fill em {
+  display: block;
+  height: 100%;
+  background: #73c27c;
+}
+.hp-gather {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+.hp-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hp-paycard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+.hp-reader {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #33384a;
+  color: #9ff7a8;
+}
+.hp-pretend {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #6c8cff, #b46cff);
+  color: #fff;
+  transition: transform 0.3s;
+}
+.hp-beep .hp-pretend {
+  transform: translateX(-24px) rotate(-6deg);
+}
+.hp-beep .hp-reader {
+  background: #2d8a43;
+  color: #fff;
+}
+.hp-shop em {
+  font-size: 12px;
+  font-style: normal;
+  color: #7a5b2c;
+}
+.hp-bought {
+  outline: 4px solid #73c27c;
+}
+.hp-pet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 150px;
+  padding: 10px;
+  border-radius: 18px;
+  background: #fff;
+}
+.hp-pet button {
+  min-height: 44px;
+  margin: 2px;
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+.hp-chat {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 16px;
+  background: #fff;
+}
+.hp-line {
+  margin: 6px 0;
+  padding: 8px 12px;
+  border-radius: 14px;
+  max-width: 80%;
+}
+.hp-line.me {
+  margin-left: auto;
+  background: #dcecff;
+  text-align: right;
+}
+.hp-line.friend {
+  background: #fff3c8;
+}
+.hp-input input {
+  width: 100%;
+  min-height: 44px;
+  margin: 8px 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 2px solid #ccd;
+  font-size: 18px;
+}
+.hp-keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hp-key-row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.hp-key-row button {
+  min-width: 34px;
+  min-height: 44px;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 20px;
+}
+.hp-key-wide {
+  padding: 0 10px;
+  font-size: 15px !important;
+}
+.hp-key-space {
+  flex: 1;
+  max-width: 200px;
+}
+.hp-key-send {
+  background: #5b8def !important;
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-stars,
+  .sp-walker,
+  .sp-follow,
+  .sp-bot-lamp,
+  .sp-rocket-on .sp-flame {
+    animation: none;
+  }
+}

@@ -8,6 +8,7 @@ import {
   type Wallpaper,
 } from "@/lib/game-state";
 import { FurnitureArt, Mascot } from "./Art";
+import { HomePlay } from "./HomePlay";
 import { Shell } from "./Shell";
 const outfits: [Outfit, string][] = [
   ["mint", "민트 곰돌이"],
@@ -41,7 +42,7 @@ export function House() {
     <Shell
       active="room"
       title={`${identity.name}의 포근한 집`}
-      subtitle="가구도 옷도 마음대로 꾸며요."
+      subtitle="가구도 옷도 꾸미고, 채집·가게·동물 키우기·친구랑 이야기도 해요."
     >
       <div className={`hj-room wall-${state.wallpaper}`}>
         <div className="hj-room-title">HOME SWEET HOME</div>
@@ -112,6 +113,7 @@ export function House() {
       <p className="hj-message" role="status">
         {msg}
       </p>
+      <HomePlay />
     </Shell>
   );
 }
