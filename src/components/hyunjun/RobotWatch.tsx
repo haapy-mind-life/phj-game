@@ -159,7 +159,7 @@ export function RobotWatch({
           <small>⚔ {chosen.weapon.name}</small>
           {chosen.abilities && (
             <small data-abilities={chosen.abilities.length}>
-              ✨ {chosen.abilities.map((a, i) => `${i + 1}. ${a}`).join(" · ")}
+              ✨ 기능 {chosen.abilities.length}가지: {chosen.abilities.join(" · ")}
             </small>
           )}
         </div>

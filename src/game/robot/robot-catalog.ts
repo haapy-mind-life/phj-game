@@ -218,8 +218,20 @@ export const ROBOTS: readonly RobotSpecies[] = [
     weapon: { ...CANNON, name: "권총", range: 250, cooldownMs: 1000 },
     starter: true,
     role: "기차 로봇 · 레일 스케이트와 권총",
-    // Hyunjun says Trax has 10 abilities; these are the first 3 he named (2026-12-12).
-    abilities: ["레일 스케이트", "총알", "권총"],
+    // Trax's 10 abilities: the first 5 are Hyunjun's (2026-12-12); he asked us to make up the
+    // other 5, so they are provisional until he renames them.
+    abilities: [
+      "레일 스케이트",
+      "총알",
+      "권총",
+      "대포",
+      "물대포",
+      "기적 소리",
+      "연결 고리 끌기",
+      "터널 돌진",
+      "신호등 방패",
+      "선로 깔기",
+    ],
   },
   {
     id: "rb-bluecabi",

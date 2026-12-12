@@ -105,7 +105,14 @@ test("기관 트랙스 is a starter train robot in the watch", () => {
   assert.equal(trax.name, "기관 트랙스");
   assert.equal(trax.starter, true);
   assert.equal(trax.summonOnly, undefined);
-  assert.deepEqual(trax.abilities, ["레일 스케이트", "총알", "권총"]);
+  assert.equal(trax.abilities?.length, 10);
+  assert.deepEqual(trax.abilities?.slice(0, 5), [
+    "레일 스케이트",
+    "총알",
+    "권총",
+    "대포",
+    "물대포",
+  ]);
   assert.equal(trax.weapon.name, "권총");
   assert.ok(ROBOTS.some((r) => r.id === "rb-trax"));
   assert.ok(isWatchCardAvailable(emptyRobots(), "rb-trax"));
