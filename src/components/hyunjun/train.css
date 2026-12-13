@@ -1,0 +1,64 @@
+/* 기차 놀이: 기관 트랙스 + KTX */
+.tr-card {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 24px;
+  background: #fffaf0;
+  box-shadow: 0 6px 18px #0001;
+}
+.tr-note,
+.tr-laps {
+  margin: 8px 0;
+}
+.tr-trains {
+  display: grid;
+  gap: 10px;
+}
+.tr-train {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 18px;
+  background: #fff;
+}
+.tr-train b span {
+  font-weight: 400;
+  color: #5d6670;
+}
+.tr-side {
+  width: 100%;
+  height: auto;
+}
+.tr-yard {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 12px;
+}
+.tr-yard-label {
+  font-size: 18px;
+  font-weight: 700;
+  fill: #2c4a2a;
+}
+.tr-actions,
+.tr-speed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.tr-actions button:not(.hj-big),
+.tr-speed button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 3px solid transparent;
+  border-radius: 18px;
+  background: #fff;
+}
+.tr-speed button[aria-pressed="true"] {
+  border-color: #5b8def;
+  background: #eaf1ff;
+}
+.tr-join {
+  background: #ffe7a8 !important;
+}
