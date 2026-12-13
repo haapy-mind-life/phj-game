@@ -1,6 +1,10 @@
 import type { Point } from "../world/adventure.ts";
 import {
   ANTIDOTE_SWORD,
+  GIANT_MAX,
+  GIANT_MIN,
+  LEGEND_ROCKET_SWORD,
+  LEGEND_TRIO,
   CARD_USES_TO_UNLOCK,
   MAX_FUSION,
   MAX_GRADE,
@@ -11,6 +15,7 @@ import {
   WIN_PARTS,
   isDuoId,
   isLegendId,
+  isLegendTrio,
   isRobotId,
   isRocketPair,
   isRosterId,
@@ -188,36 +193,85 @@ export function upgradeRobot(p: RobotProgress, id: RobotSpeciesId): RobotProgres
 /** Tira and Emblus fuse only with each other, in either order, for now (roster v1.1). */
 export const isSpecialFusion = (ids: readonly RobotSpeciesId[]) =>
   ids.length === 2 && ids.includes("rb-tira") && ids.includes("rb-emblus");
-/** Emblus is always the body and Tira the chest and weapon, whichever card was tapped first. */
+/** Emblus + Rocket + Rocket X: the legendary special fusion (2026-12-12). */
+export const isLegendFusion = (ids: readonly RobotSpeciesId[]) => isLegendTrio(ids);
+/** Emblus is always the body; Tira is the chest, or Rocket and Rocket X are the arms. */
 export const fusionOrder = (ids: readonly RobotSpeciesId[]): RobotSpeciesId[] =>
-  isSpecialFusion(ids) ? ["rb-emblus", "rb-tira"] : [...ids];
+  isSpecialFusion(ids)
+    ? ["rb-emblus", "rb-tira"]
+    : isLegendFusion(ids)
+      ? [...LEGEND_TRIO]
+      : [...ids];
+/** The pairs and trios that roster and rocket robots may form. Everything else is generic. */
+const FIXED_TEAMS: readonly (readonly RobotSpeciesId[])[] = [
+  ["rb-tira", "rb-emblus"],
+  ["rb-rocket", "rb-rocket-x"],
+  LEGEND_TRIO,
+];
+const pickable = (p: RobotProgress, id: RobotSpeciesId) =>
+  isRobotId(id) && !robotById(id).summonOnly && isWatchCardAvailable(p, id);
+/**
+ * Can the watch add `id` to the robots already picked for a 2·3 fusion? Generic robots mix
+ * freely; Tira, Emblus and the rockets only build up one of their fixed teams.
+ */
+export function canPickForFusion(picks: readonly RobotSpeciesId[], id: RobotSpeciesId) {
+  if (picks.includes(id)) return true;
+  const next = [...picks, id];
+  if (next.length > MAX_FUSION) return false;
+  const fixed = next.some((x) => isRosterId(x) || isDuoId(x));
+  return !fixed || FIXED_TEAMS.some((team) => next.every((x) => team.includes(x)));
+}
 /** 2 or 3 different robots that are all in the watch. The rockets fuse only with each other,
- * into Dual Rocket (its 10 s timeline is in rocket-dual.ts). */
+ * into Dual Rocket (its 10 s timeline is in rocket-dual.ts), or with Emblus into the legend. */
 export const validFusion = (p: RobotProgress, ids: readonly RobotSpeciesId[]) =>
   ids.length >= 2 &&
   ids.length <= MAX_FUSION &&
   new Set(ids).size === ids.length &&
-  ids.every((id) => isRobotId(id) && !robotById(id).summonOnly && isWatchCardAvailable(p, id)) &&
-  (isRocketPair(ids) || !ids.some(isDuoId)) &&
-  (isSpecialFusion(ids) || !ids.some(isRosterId));
-/** Records a finished fusion in the watch; members' cards and grades are untouched. */
-export function recordFusion(p: RobotProgress, ids: readonly RobotSpeciesId[]): RobotProgress {
-  if (!validFusion(p, ids)) return p;
+  ids.every((id) => pickable(p, id)) &&
+  (isLegendFusion(ids) ||
+    ((isRocketPair(ids) || !ids.some(isDuoId)) && (isSpecialFusion(ids) || !ids.some(isRosterId))));
+/** The giant (대왕 로봇): any 3 to 15 different robots in the watch, legends and pairs included. */
+export const validGiantFusion = (p: RobotProgress, ids: readonly RobotSpeciesId[]) =>
+  ids.length >= GIANT_MIN &&
+  ids.length <= GIANT_MAX &&
+  new Set(ids).size === ids.length &&
+  ids.every((id) => pickable(p, id));
+/** A team bigger than the 2·3 fusion is always a giant. */
+export const isGiantTeam = (team: readonly RobotSpeciesId[]) => team.length > MAX_FUSION;
+/** Records a finished fusion in the watch; members' cards and grades are untouched. A giant
+ * counts as a fusion too; the saved best stays within the 2·3 fusion scale. */
+export function recordFusion(
+  p: RobotProgress,
+  ids: readonly RobotSpeciesId[],
+  giant = false,
+): RobotProgress {
+  if (!(giant ? validGiantFusion(p, ids) : validFusion(p, ids))) return p;
   const cards = { ...p.cards };
   for (const id of ids) cards[id] ??= { uses: 0, grade: 0 };
   return {
     ...p,
     cards,
-    fusionBest: Math.max(p.fusionBest, ids.length),
+    fusionBest: Math.max(p.fusionBest, Math.min(MAX_FUSION, ids.length)),
     fusionCount: Math.min(1e6, p.fusionCount + 1),
   };
 }
+/** The legend adds 3 on top of its members. */
+export const LEGEND_BONUS = 3;
 /** Each robot in the team adds its strength; upgraded robots hit harder. */
 export const teamPower = (p: RobotProgress, team: readonly RobotSpeciesId[]) =>
-  team.reduce((sum, id) => sum + 1 + gradeOf(p, id), 0);
+  team.reduce((sum, id) => sum + 1 + gradeOf(p, id), 0) + (isLegendFusion(team) ? LEGEND_BONUS : 0);
+/** The giant's fist reaches far but does not grow without end. */
+export const GIANT_FIST: Weapon = {
+  name: "대왕 주먹",
+  kind: "sword",
+  range: 340,
+  cooldownMs: 1000,
+};
 /** A fusion fights with the weapon on its arms (2nd member) and reaches further per member. */
-export function teamWeapon(team: readonly RobotSpeciesId[]): Weapon {
+export function teamWeapon(team: readonly RobotSpeciesId[], giant = isGiantTeam(team)): Weapon {
+  if (giant) return GIANT_FIST;
   if (isSpecialFusion(team)) return ANTIDOTE_SWORD;
+  if (isLegendFusion(team)) return LEGEND_ROCKET_SWORD;
   const arms = robotById(team[1] ?? team[0]!);
   return { ...arms.weapon, range: arms.weapon.range + 40 * (team.length - 1) };
 }

@@ -6,6 +6,7 @@ import { ROSTER_ART_IDS } from "./robot-art-kit";
 import { RobotRosterArt } from "./RobotRosterArt";
 import { RocketDuoArt } from "./RocketDuoArt";
 import { RobotSpeciesArt } from "./RobotSpeciesArt";
+import { TraxArt } from "./TraxArt";
 
 /**
  * One robot picture for every place it appears — watch card, watch screen, world actor and
@@ -36,6 +37,10 @@ export function RobotPortrait({
 }) {
   if (robot.id === "rb-bluecabi") return <BlueCabiArt size={size} label={label} />;
   if (robot.id === "rb-golden-kaldkeite") return <GoldenKaldkeiteArt size={size} label={label} />;
+  if (robot.id === "rb-trax")
+    return (
+      <TraxArt grade={grade} moving={moving} weaponOut={weaponOut} size={size} label={label} />
+    );
   return robot.legendary ? (
     <LegendaryRobotArt
       legend={robot.legendary}
