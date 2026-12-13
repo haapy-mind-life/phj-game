@@ -14,6 +14,7 @@ import { drawRunner } from "@/game/play/runner-render";
 import { useGame } from "@/lib/game-state";
 import { Shell } from "./Shell";
 import { SpaceTrip } from "./SpaceTrip";
+import { TrainYard } from "./TrainYard";
 
 const view = (r: Run) => ({
   phase: r.phase,
@@ -39,7 +40,7 @@ export function Runner() {
   const runId = useRef("");
   const paid = useRef("");
   const [mode, setMode] = useState<RunMode>("easy");
-  const [tab, setTab] = useState<"run" | "space">("run");
+  const [tab, setTab] = useState<"run" | "space" | "train">("run");
   const tabRef = useRef(tab);
   tabRef.current = tab;
   const [v, setV] = useState(() => view(run.current!));
@@ -137,7 +138,7 @@ export function Runner() {
     <Shell
       active="run"
       title="박현준 러너"
-      subtitle="한 손가락으로 폴짝! 로켓을 타고 우주 여행도 갈 수 있어요."
+      subtitle="한 손가락으로 폴짝! 로켓 우주 여행과 긴 기차 놀이도 할 수 있어요."
     >
       <div className="hj-mode sp-tabs" role="group" aria-label="놀이 고르기">
         <button
@@ -158,8 +159,18 @@ export function Runner() {
           <b>🚀 우주 여행</b>
           <span>지구·달·화성·목성</span>
         </button>
+        <button
+          type="button"
+          aria-pressed={tab === "train"}
+          disabled={v.phase === "running"}
+          onClick={() => setTab("train")}
+        >
+          <b>🚆 기차</b>
+          <span>기관 트랙스·KTX</span>
+        </button>
       </div>
       {tab === "space" && <SpaceTrip identity={identity.id} outfit={state.outfit} />}
+      {tab === "train" && <TrainYard />}
       {/* The runner stays mounted while the space trip is open so its canvas keeps drawing. */}
       <div hidden={tab !== "run"}>
         <div className="hj-mode">
