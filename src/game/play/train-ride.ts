@@ -233,26 +233,20 @@ function carsAlong(
   }));
 }
 
+type Shape = DrawnCar["shape"];
+const flip = (s: Shape): Shape => (s === "nose" ? "tail" : s === "tail" ? "nose" : s);
+
 function carList(id: TrainId, reverse = false) {
   const t = trainById(id);
-  const cars = Array.from({ length: t.cars }, (_, i) => ({
-    train: id,
-    shape: (i === 0
-      ? "nose"
-      : id === "ktx" && i === t.cars - 1
-        ? "tail"
-        : "car") as DrawnCar["shape"],
-  }));
+  const last = t.cars - 1;
+  const cars = Array.from({ length: t.cars }, (_, i) => {
+    let shape: Shape = "car";
+    if (i === 0) shape = "nose";
+    else if (id === "ktx" && i === last) shape = "tail";
+    return { train: id, shape };
+  });
   if (!reverse) return cars;
-  return cars
-    .reverse()
-    .map(
-      (c) =>
-        ({
-          ...c,
-          shape: c.shape === "nose" ? "tail" : c.shape === "tail" ? "nose" : c.shape,
-        }) as typeof c,
-    );
+  return cars.reverse().map((c) => ({ ...c, shape: flip(c.shape) }));
 }
 
 /** Every car to draw, front first. Joined: trax engine leads, KTX hangs on behind it. */
