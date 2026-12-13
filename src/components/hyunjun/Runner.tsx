@@ -13,6 +13,7 @@ import {
 import { drawRunner } from "@/game/play/runner-render";
 import { useGame } from "@/lib/game-state";
 import { Shell } from "./Shell";
+import { SpaceTrip } from "./SpaceTrip";
 
 const view = (r: Run) => ({
   phase: r.phase,
@@ -38,6 +39,9 @@ export function Runner() {
   const runId = useRef("");
   const paid = useRef("");
   const [mode, setMode] = useState<RunMode>("easy");
+  const [tab, setTab] = useState<"run" | "space">("run");
+  const tabRef = useRef(tab);
+  tabRef.current = tab;
   const [v, setV] = useState(() => view(run.current!));
   const [reward, setReward] = useState(0);
   const outfit = useRef(state.outfit);
@@ -74,6 +78,7 @@ export function Runner() {
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (
+        tabRef.current === "run" &&
         (event.code === "Space" || event.key.toLowerCase() === "e") &&
         !event.repeat &&
         !(event.target as HTMLElement).closest("button")
@@ -132,83 +137,107 @@ export function Runner() {
     <Shell
       active="run"
       title="박현준 러너"
-      subtitle="한 손가락으로 폴짝! 산책 모드는 자동으로 많이 도와줘요."
+      subtitle="한 손가락으로 폴짝! 로켓을 타고 우주 여행도 갈 수 있어요."
     >
-      <div className="hj-mode">
-        {(["easy", "challenge"] as RunMode[]).map((m) => (
-          <button
-            key={m}
-            disabled={v.phase === "running" || v.phase === "paused"}
-            aria-pressed={mode === m}
-            onClick={() => setMode(m)}
-          >
-            <b>{m === "easy" ? "산책 모드" : "도전 모드"}</b>
-            <span>{m === "easy" ? "도움 켜짐" : "하트 3개"}</span>
-          </button>
-        ))}
-        <p>
-          최고 기록 <b>{state.runnerBest}</b> / 1000
-        </p>
-      </div>
-      <section className="hj-run-card">
-        <div className="hj-run-hud">
-          <span>
-            {v.stage}/5 · {STAGE_NAMES[v.stage - 1]}
-          </span>
-          <span>⭐ {v.coins}</span>
-          <span>{mode === "easy" ? "넘어져도 괜찮아!" : `하트 ${v.hearts}`}</span>
-        </div>
-        <div className="hj-progress">
-          <i style={{ width: `${v.score / 10}%` }} />
-        </div>
+      <div className="hj-mode sp-tabs" role="group" aria-label="놀이 고르기">
         <button
-          className="hj-canvas"
-          onPointerDown={(e) => {
-            if (e.isPrimary) {
-              e.preventDefault();
-              tap();
-            }
-          }}
-          onKeyDown={(e) => {
-            if ((e.key === " " || e.key === "Enter") && !e.repeat) {
-              e.preventDefault();
-              tap();
-            }
-          }}
-          aria-label="화면을 눌러 점프"
+          type="button"
+          aria-pressed={tab === "run"}
+          disabled={v.phase === "running"}
+          onClick={() => setTab("run")}
         >
-          <canvas ref={canvas} width={WIDTH} height={HEIGHT} />
-          {v.phase === "ready" && <span>톡 눌러서 출발!</span>}
-          {v.phase === "paused" && <span>잠깐 쉬는 중</span>}
+          <b>🏃 달리기</b>
+          <span>폴짝 러너</span>
         </button>
-        {v.phase === "paused" ? (
-          <button className="hj-big" onClick={resume}>
-            이어서 달리기
-          </button>
-        ) : (
-          <button className="hj-big" disabled={!ready} onClick={tap}>
-            {v.activity === "crane"
-              ? "선물 잡기!"
-              : v.activity.includes("ladder")
-                ? "사다리 톡!"
-                : "폴짝!"}
-          </button>
-        )}
-      </section>
-      <p className="hj-message" role="status">
-        {v.hint}
-      </p>
-      {(v.phase === "clear" || v.phase === "over") && (
-        <section className="hj-result">
-          <h2>{v.phase === "clear" ? "완주 성공!" : "오늘도 멋진 모험!"}</h2>
+        <button
+          type="button"
+          aria-pressed={tab === "space"}
+          disabled={v.phase === "running"}
+          onClick={() => setTab("space")}
+        >
+          <b>🚀 우주 여행</b>
+          <span>지구·달·화성·목성</span>
+        </button>
+      </div>
+      {tab === "space" && <SpaceTrip identity={identity.id} outfit={state.outfit} />}
+      {/* The runner stays mounted while the space trip is open so its canvas keeps drawing. */}
+      <div hidden={tab !== "run"}>
+        <div className="hj-mode">
+          {(["easy", "challenge"] as RunMode[]).map((m) => (
+            <button
+              key={m}
+              disabled={v.phase === "running" || v.phase === "paused"}
+              aria-pressed={mode === m}
+              onClick={() => setMode(m)}
+            >
+              <b>{m === "easy" ? "산책 모드" : "도전 모드"}</b>
+              <span>{m === "easy" ? "도움 켜짐" : "하트 3개"}</span>
+            </button>
+          ))}
           <p>
-            {v.score}점 · 별코인 {reward}개를 마을에 가져왔어요.
+            최고 기록 <b>{state.runnerBest}</b> / 1000
           </p>
-          <button className="hj-big" onClick={start}>
-            한 번 더 달리기
+        </div>
+        <section className="hj-run-card">
+          <div className="hj-run-hud">
+            <span>
+              {v.stage}/5 · {STAGE_NAMES[v.stage - 1]}
+            </span>
+            <span>⭐ {v.coins}</span>
+            <span>{mode === "easy" ? "넘어져도 괜찮아!" : `하트 ${v.hearts}`}</span>
+          </div>
+          <div className="hj-progress">
+            <i style={{ width: `${v.score / 10}%` }} />
+          </div>
+          <button
+            className="hj-canvas"
+            onPointerDown={(e) => {
+              if (e.isPrimary) {
+                e.preventDefault();
+                tap();
+              }
+            }}
+            onKeyDown={(e) => {
+              if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+                e.preventDefault();
+                tap();
+              }
+            }}
+            aria-label="화면을 눌러 점프"
+          >
+            <canvas ref={canvas} width={WIDTH} height={HEIGHT} />
+            {v.phase === "ready" && <span>톡 눌러서 출발!</span>}
+            {v.phase === "paused" && <span>잠깐 쉬는 중</span>}
           </button>
+          {v.phase === "paused" ? (
+            <button className="hj-big" onClick={resume}>
+              이어서 달리기
+            </button>
+          ) : (
+            <button className="hj-big" disabled={!ready} onClick={tap}>
+              {v.activity === "crane"
+                ? "선물 잡기!"
+                : v.activity.includes("ladder")
+                  ? "사다리 톡!"
+                  : "폴짝!"}
+            </button>
+          )}
         </section>
-      )}
+        <p className="hj-message" role="status">
+          {v.hint}
+        </p>
+        {(v.phase === "clear" || v.phase === "over") && (
+          <section className="hj-result">
+            <h2>{v.phase === "clear" ? "완주 성공!" : "오늘도 멋진 모험!"}</h2>
+            <p>
+              {v.score}점 · 별코인 {reward}개를 마을에 가져왔어요.
+            </p>
+            <button className="hj-big" onClick={start}>
+              한 번 더 달리기
+            </button>
+          </section>
+        )}
+      </div>
     </Shell>
   );
 }

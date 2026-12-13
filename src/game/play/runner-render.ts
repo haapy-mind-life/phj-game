@@ -80,14 +80,20 @@ export function drawRunner(
   c.translate(PLAYER_X, r.y);
   const s = r.combat.giantTimer > 0 ? 1.25 : 1;
   c.scale(s, s);
+  // 박현준 게임 마을의 그 사람 캐릭터(character-art.ts, PlayerAvatar와 같은 그림)를 걷기 모습으로 그려요.
   let portrait = portraits.get(`${identity}:${outfit}`);
   if (!portrait) {
     portrait = new Image();
-    portrait.src = characterUrl(outfit, "idle", false, false, identity);
+    portrait.src = characterUrl(outfit, "walk", false, true, identity);
     portraits.set(`${identity}:${outfit}`, portrait);
   }
   if (portrait.complete && portrait.naturalWidth) {
-    c.drawImage(portrait, -42, -80, 84, 102);
+    const onGround = r.y >= GROUND - 1 && r.phase === "running";
+    const bob = onGround ? Math.abs(Math.sin(r.time * 14)) * -5 : 0;
+    const lean = onGround ? Math.sin(r.time * 14) * 0.06 : -0.08;
+    c.rotate(lean);
+    // The art is 120×160 with the feet near the bottom, so keep that shape and stand on the ground.
+    c.drawImage(portrait, -45, -112 + bob, 90, 120);
     c.restore();
     return;
   }
