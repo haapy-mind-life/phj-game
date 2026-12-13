@@ -18,24 +18,41 @@ export function HangulKeyboard({
   };
   return (
     <div className="hp-keyboard" role="group" aria-label="한글 자판">
-      {KEY_ROWS.map((row, i) => (
-        <div key={i} className="hp-key-row">
-          {row.map((key) => (
-            <button key={key} type="button" onClick={() => press(key)}>
-              {shift ? (SHIFT[key] ?? key) : key}
-            </button>
-          ))}
-        </div>
-      ))}
+      {KEY_ROWS.map((row, i) => {
+        const last = i === KEY_ROWS.length - 1;
+        return (
+          <div key={i} className="hp-key-row">
+            {/* Like a phone keyboard: shift and erase sit at the ends of the last letter row. */}
+            {last && (
+              <button
+                type="button"
+                aria-pressed={shift}
+                aria-label="쌍자음"
+                className="hp-key-wide"
+                onClick={() => setShift(!shift)}
+              >
+                ⇧
+              </button>
+            )}
+            {row.map((key) => (
+              <button key={key} type="button" onClick={() => press(key)}>
+                {shift ? (SHIFT[key] ?? key) : key}
+              </button>
+            ))}
+            {last && (
+              <button
+                type="button"
+                className="hp-key-wide"
+                onClick={() => onChange(eraseJamo(value))}
+                aria-label="지우기"
+              >
+                ⌫
+              </button>
+            )}
+          </div>
+        );
+      })}
       <div className="hp-key-row">
-        <button
-          type="button"
-          aria-pressed={shift}
-          className="hp-key-wide"
-          onClick={() => setShift(!shift)}
-        >
-          ⇧ 쌍자음
-        </button>
         <button type="button" className="hp-key-space" onClick={() => onChange(`${value} `)}>
           띄어쓰기
         </button>
@@ -44,14 +61,6 @@ export function HangulKeyboard({
         </button>
         <button type="button" onClick={() => onChange(`${value}!`)}>
           !
-        </button>
-        <button
-          type="button"
-          className="hp-key-wide"
-          onClick={() => onChange(eraseJamo(value))}
-          aria-label="지우기"
-        >
-          ⌫ 지우기
         </button>
         <button type="button" className="hp-key-wide hp-key-send" onClick={onEnter}>
           보내기

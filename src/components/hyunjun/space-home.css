@@ -296,23 +296,29 @@
 .hp-key-row {
   display: flex;
   justify-content: center;
-  gap: 4px;
-  flex-wrap: wrap;
+  gap: 3px;
 }
+/* Keys share the row so the 10-key top row never wraps on a phone. */
 .hp-key-row button {
-  min-width: 34px;
-  min-height: 44px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 46px;
+  min-height: 48px;
+  padding: 0;
   border-radius: 10px;
   background: #fff;
   font-size: 20px;
+  white-space: nowrap;
 }
-.hp-key-wide {
-  padding: 0 10px;
+.hp-key-row .hp-key-wide {
+  flex: 1.6 1 0;
+  max-width: 84px;
   font-size: 15px !important;
 }
-.hp-key-space {
-  flex: 1;
+.hp-key-row .hp-key-space {
+  flex: 2.4 1 0;
   max-width: 200px;
+  font-size: 15px;
 }
 .hp-key-send {
   background: #5b8def !important;

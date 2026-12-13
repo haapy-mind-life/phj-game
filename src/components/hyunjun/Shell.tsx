@@ -50,7 +50,9 @@ export function Shell({
         {children}
         {showHomeReturn && active !== "home" && active !== "mini" && (
           <nav className="hj-home-return" aria-label="마을로 돌아가기">
-            <Link to="/">🏡 마을로 돌아가기</Link>
+            <Link to="/" aria-label="🏡 마을로 돌아가기">
+              🏡 마을<span className="hj-home-more">로 돌아가기</span>
+            </Link>
           </nav>
         )}
       </div>
