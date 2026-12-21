@@ -29,9 +29,34 @@ export const DUO_IDS: readonly DuoId[] = ["rb-rocket", "rb-rocket-x"];
 export const LEGEND_TRIO: readonly RobotSpeciesId[] = ["rb-emblus", "rb-rocket", "rb-rocket-x"];
 /** Working name until Hyunjun names it. */
 export const LEGEND_TRIO_NAME = "전설 엠블러스 로켓";
+/** Tira + Rocket X + Emblus + Rocket as one body (Hyunjun's 4단 합체, 2026-12-22): the legend
+ * trio with Tira's head locked onto the chest. Body → red arm → blue arm → chest, in this order.
+ * "강철 앰뷸런스" is Emblus (confirmed by the parent); there is no grade condition. */
+export const LEGEND_QUAD: readonly RobotSpeciesId[] = [
+  "rb-emblus",
+  "rb-rocket",
+  "rb-rocket-x",
+  "rb-tira",
+];
+/** Working name until Hyunjun names it (docs/robot-fusion/2026-12-22-legend-quad). */
+export const LEGEND_QUAD_NAME = "4단 전설 합체";
+/** The four steps of the 4단 합체, about one second each (decided 2026-12-22). Each step adds
+ * one member: Emblus is the body, then Rocket, Rocket X and Tira lock on. */
+export const LEGEND_QUAD_STEPS: readonly { part: RobotSpeciesId; words: string }[] = [
+  { part: "rb-emblus", words: "1단! 엠블러스 몸 준비!" },
+  { part: "rb-rocket", words: "2단! 로켓 빨간 팔!" },
+  { part: "rb-rocket-x", words: "3단! 로켓 X 파란 팔!" },
+  { part: "rb-tira", words: "4단 합체! 티라 가슴에 쿵!" },
+];
+export const LEGEND_QUAD_STEP_MS = 1000;
 /** The six legendary robots (requirements v3 RA-102): their own robots, not the six above. */
 export type LegendId =
-  "lg-shield" | "lg-wing" | "lg-deep" | "lg-steel" | "lg-thunder" | "lg-guardian";
+  | "lg-shield"
+  | "lg-wing"
+  | "lg-deep"
+  | "lg-steel"
+  | "lg-thunder"
+  | "lg-guardian";
 export type RobotMissionMode = "villain" | "rescue" | "thief" | "cure";
 /** `antidote` only ever aims at infected robots, so a cure can't be faked on anything else. */
 export type WeaponKind = "sword" | "cannon" | "wind" | "antidote";
@@ -284,6 +309,14 @@ export const LEGEND_ROCKET_SWORD: Weapon = {
   range: 300,
   cooldownMs: 800,
 };
+/** The 4단 합체 weapon: Tira's tail is the blade, with Rocket's red and Rocket X's blue wings
+ * on its sides. Still an antidote, so the mist can be cured. */
+export const LEGEND_QUAD_SWORD: Weapon = {
+  name: "전설 해독 꼬리 로켓 칼",
+  kind: "antidote",
+  range: 320,
+  cooldownMs: 800,
+};
 /** The giant fusion picks 3 to 15 robots from the watch (Hyunjun, 2026-12-12). */
 export const GIANT_MIN = 3;
 export const GIANT_MAX = 15;
@@ -392,6 +425,9 @@ export const isDuoId = (v: unknown): v is DuoId => v === "rb-rocket" || v === "r
 /** Exactly Emblus, Rocket and Rocket X, in any order. */
 export const isLegendTrio = (ids: readonly unknown[]) =>
   ids.length === 3 && LEGEND_TRIO.every((id) => ids.includes(id));
+/** Exactly Emblus, Rocket, Rocket X and Tira, in any order. */
+export const isLegendQuad = (ids: readonly unknown[]) =>
+  ids.length === 4 && LEGEND_QUAD.every((id) => ids.includes(id));
 /** Exactly Rocket and Rocket X, in either order. */
 export const isRocketPair = (ids: readonly unknown[]) =>
   ids.length === 2 && ids.includes("rb-rocket") && ids.includes("rb-rocket-x");
