@@ -51,12 +51,7 @@ export const LEGEND_QUAD_STEPS: readonly { part: RobotSpeciesId; words: string }
 export const LEGEND_QUAD_STEP_MS = 1000;
 /** The six legendary robots (requirements v3 RA-102): their own robots, not the six above. */
 export type LegendId =
-  | "lg-shield"
-  | "lg-wing"
-  | "lg-deep"
-  | "lg-steel"
-  | "lg-thunder"
-  | "lg-guardian";
+  "lg-shield" | "lg-wing" | "lg-deep" | "lg-steel" | "lg-thunder" | "lg-guardian";
 export type RobotMissionMode = "villain" | "rescue" | "thief" | "cure";
 /** `antidote` only ever aims at infected robots, so a cure can't be faked on anything else. */
 export type WeaponKind = "sword" | "cannon" | "wind" | "antidote";

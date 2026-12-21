@@ -130,8 +130,7 @@ export type RobotMission = { id: number } & (
 );
 export type WatchTab = "summon" | "fuse" | "mission" | "army" | "legend";
 type Job =
-  | { kind: "villain" | "rescue" | "thief"; at: Point }
-  | { kind: "cure"; id: string; at: Point };
+  { kind: "villain" | "rescue" | "thief"; at: Point } | { kind: "cure"; id: string; at: Point };
 const TRANSFORM_MS = 900;
 const FORM_BUTTON: Record<RobotForm, string> = {
   robot: "",
