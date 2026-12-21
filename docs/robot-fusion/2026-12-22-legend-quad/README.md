@@ -1,7 +1,7 @@
 # 4단 전설 합체 (2026-12-22)
 
 > 표기: FACT · REQUEST · PROPOSED · UNKNOWN · NOT_RUN.
-> 기준: `origin/main` `9629e65`, 브랜치 `feat/legend-quad-20261222`. PR #78(기차 작업)과는 따로, 이 작은 PR을 먼저 올린다.
+> 기준: `origin/main` `9629e65`, 브랜치 `feat/legend-quad-20261222`. PR #79. PR #78(기차 작업)과는 따로, 이 작은 PR을 먼저 올린다.
 
 ## 1. 요구 (REQUEST, 현준이 구술, 2026-12-22 보호자가 음성으로 전함)
 
