@@ -672,3 +672,112 @@ export function LegendFusionArt({
     </svg>
   );
 }
+
+// ── 4단 전설 합체 ── the legend above with Tira's head locked onto the chest (Hyunjun,
+// 2026-12-22). The blade is Tira's tail with Rocket's red and Rocket X's blue wings on its sides.
+// `step` 1 to 4 shows only the parts locked so far: body, red arm, blue arm, Tira's chest.
+const legendTailBlade = (x = 163, y = 112) =>
+  G(
+    antidoteSword(x, y),
+    p(`M${x - 9} ${y - 54} L${x - 24} ${y - 38} L${x - 9} ${y - 36} Z`, LR.red, OUT, 1.6),
+    p(`M${x + 9} ${y - 54} L${x + 24} ${y - 38} L${x + 9} ${y - 36} Z`, LR.blue, OUT, 1.6),
+  );
+export function LegendQuadFusionArt({
+  grades,
+  weaponOut,
+  moving,
+  size,
+  label,
+  phase,
+  step = 4,
+}: {
+  grades: number[];
+  weaponOut: boolean;
+  moving: boolean;
+  size: number;
+  label: string;
+  phase: string;
+  step?: number;
+}) {
+  const goldWing = p("M40 70 L-2 40 L8 62 L-10 68 L12 82 L2 94 L40 98 Z", LR.gold);
+  const blueFin = G(
+    p("M160 74 L208 46 L194 76 L214 98 L160 100 Z", LR.blue),
+    l("M168 84 L198 66 M168 92 L204 92", LR.cyan, 2),
+  );
+  const done = step >= 4;
+  return (
+    <svg
+      className={`hj-fused hj-roster stage-4 phase-${phase}${moving ? " moving" : ""}${weaponOut ? " weapon-out" : ""}`}
+      viewBox="-24 -30 268 254"
+      width={size}
+      height={(size * 254) / 268}
+      role="img"
+      aria-label={label}
+      data-fusion="4"
+      data-fusion-kind="legend-quad"
+      data-fusion-phase={phase}
+      data-quad-step={step}
+      data-part-body="rb-emblus"
+      data-part-arm-l="rb-rocket"
+      data-part-arm-r="rb-rocket-x"
+      data-part-chest="rb-tira"
+      data-weapon={weaponOut ? "drawn" : "stowed"}
+    >
+      {done && (
+        <g data-quad-part="aura">
+          <ellipse cx="88" cy="104" rx="120" ry="118" fill="#2c7f8f22" />
+          <ellipse cx="112" cy="104" rx="120" ry="118" fill="#1f4fb822" />
+          <ellipse cx="100" cy="92" rx="122" ry="120" fill="#f4c54222" />
+          <ellipse cx="100" cy="118" rx="122" ry="112" fill="#d8322c1a" />
+        </g>
+      )}
+      {shadow(100, 210, 78)}
+      <g className="hj-fbody">
+        <g className="hj-fpart hj-fpart-legs">
+          <g className="hj-fleg hj-fleg-l">{emLeg()}</g>
+          <g className="hj-fleg hj-fleg-r">{flip(emLeg())}</g>
+        </g>
+        <g className="hj-fpart hj-fpart-torso" data-quad-part="emblus-body">
+          {emTorso(null)}
+          {gradeMark(Math.max(...grades, 0), 62, 122, 76)}
+          {emHead()}
+          {step < 2 && c(37, 152, 11, E.grey)}
+          {step < 3 && c(163, 152, 11, E.grey)}
+        </g>
+        <g className="hj-fpart hj-fpart-arms">
+          {step >= 2 && (
+            <g className="hj-farm hj-farm-l" data-quad-part="rocket-arm">
+              <g className="hj-fpart-wings">{goldWing}</g>
+              {legendArm(LR.red, LR.gold)}
+              {c(37, 152, 11, LR.gold)}
+            </g>
+          )}
+          {step >= 3 && (
+            <g className="hj-farm hj-farm-r" data-quad-part="rocket-x-arm">
+              <g className="hj-fpart-wings">{blueFin}</g>
+              {flip(legendArm(LR.blue, LR.cyan))}
+              {done && <g className="hj-roster-weapon">{heldAt(legendTailBlade())}</g>}
+              {c(163, 152, 11, LR.cyan)}
+            </g>
+          )}
+        </g>
+        {done && (
+          <g className="hj-fpart hj-fpart-head" data-quad-part="tira-chest">
+            {r(64, 74, 72, 40, E.grey, 4)}
+            {at(20, 41, 0.8, tiraFace())}
+            <g data-quad-part="crown">
+              {p("M72 32 L78 4 L89 22 L100 -6 L111 22 L122 4 L128 32 Z", LR.gold)}
+              {c(84, 26, 3.2, T.a, OUT, 1.2)}
+              {c(95, 22, 3.2, LR.red, OUT, 1.2)}
+              {c(105, 22, 3.2, LR.gold, OUT, 1.2)}
+              {c(116, 26, 3.2, LR.blue, OUT, 1.2)}
+            </g>
+          </g>
+        )}
+      </g>
+      {phase === "assembling" && done && (
+        <circle className="hj-fflash" cx="100" cy="116" r="128" fill="#fffbe0" />
+      )}
+    </svg>
+  );
+}

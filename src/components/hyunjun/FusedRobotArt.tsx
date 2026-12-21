@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { RobotSpecies } from "@/game/robot/robot-catalog";
-import { isLegendFusion, isSpecialFusion } from "@/game/robot/robot-engine";
-import { LegendFusionArt, SpecialFusionArt } from "./RobotRosterArt";
+import { isLegendFusion, isQuadFusion, isSpecialFusion } from "@/game/robot/robot-engine";
+import { LegendFusionArt, LegendQuadFusionArt, SpecialFusionArt } from "./RobotRosterArt";
 import "./robot-fusion.css";
 
 // One combined fusion robot: a single skeleton where each body part comes from a team member and
@@ -726,6 +726,7 @@ export function FusedRobotArt({
   size = 120,
   label,
   phase,
+  quadStep,
 }: {
   team: RobotSpecies[];
   grades: number[];
@@ -734,11 +735,25 @@ export function FusedRobotArt({
   size?: number;
   label: string;
   phase: FusionPhase;
+  /** 4단 합체 only: how many of its four steps are locked (1 to 4); finished when left out. */
+  quadStep?: number | null;
 }) {
   const rawId = useId();
   const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, "");
   const core = team[0];
   if (!core) return <svg role="img" aria-label={label} width={size} height={size} />;
+  if (isQuadFusion(team.map((m) => m.id)))
+    return (
+      <LegendQuadFusionArt
+        grades={grades}
+        weaponOut={weaponOut}
+        moving={moving}
+        size={size}
+        label={label}
+        phase={phase}
+        step={quadStep ?? 4}
+      />
+    );
   if (isLegendFusion(team.map((m) => m.id)))
     return (
       <LegendFusionArt
