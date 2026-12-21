@@ -1,6 +1,11 @@
 import type { CSSProperties } from "react";
 import type { Point } from "@/game/world/adventure";
-import { isRocketPair, type LegendId, type RobotSpecies } from "@/game/robot/robot-catalog";
+import {
+  LEGEND_QUAD_STEPS,
+  isRocketPair,
+  type LegendId,
+  type RobotSpecies,
+} from "@/game/robot/robot-catalog";
 import type { RobotForm } from "@/game/robot/robot-forms";
 import type { DualStep } from "@/game/robot/rocket-dual";
 import { FusedRobotArt } from "./FusedRobotArt";
@@ -70,6 +75,7 @@ export function RobotActorView({
   facing = -1,
   dualCountdown = null,
   giant = false,
+  quadStep = null,
 }: {
   team: RobotSpecies[];
   others: RobotSpecies[];
@@ -88,6 +94,8 @@ export function RobotActorView({
   dualCountdown?: { step: DualStep; seconds: number } | null;
   /** The 대왕 로봇 made from 3 to 15 picked robots. */
   giant?: boolean;
+  /** The 4단 합체 step (1 to 4) while it locks together. */
+  quadStep?: number | null;
 }) {
   const core = team[0];
   if (!core) return null;
@@ -113,10 +121,17 @@ export function RobotActorView({
       data-fusion-phase={fusionPhase}
       data-form={form}
       data-giant={giant ? "yes" : "no"}
+      data-quad-step={quadStep ?? undefined}
       data-x={Math.round(world.x)}
       data-y={Math.round(world.y)}
       style={style}
     >
+      {quadStep && (
+        // Big step words so Hyunjun can shout along: 1단! 2단! 3단! 4단 합체!
+        <div key={quadStep} className="hj-quad-count" role="status" data-quad-count={quadStep}>
+          {LEGEND_QUAD_STEPS[quadStep - 1]?.words.split("!")[0]}!
+        </div>
+      )}
       {phase === "summoning" && (
         <div className="hj-summon-beam">
           <SummonBeamArt color={core.color} size={140} />
@@ -173,9 +188,10 @@ export function RobotActorView({
           team={phase === "splitting" ? [core, ...others] : team}
           grades={grades}
           weaponOut={false}
-          size={team.length + others.length > 2 ? 210 : 190}
+          size={team.length + others.length > 3 ? 224 : team.length + others.length > 2 ? 210 : 190}
           label={label}
           phase={phase}
+          quadStep={quadStep}
         />
       ) : team.length > 1 ? (
         <FusedRobotArt
@@ -183,7 +199,7 @@ export function RobotActorView({
           grades={grades}
           weaponOut={weaponOut}
           moving={moving}
-          size={team.length > 2 ? 210 : 190}
+          size={team.length > 3 ? 224 : team.length > 2 ? 210 : 190}
           label={label}
           phase="fused"
         />

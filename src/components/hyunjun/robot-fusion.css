@@ -395,3 +395,36 @@
     display: none;
   }
 }
+
+/* 4단 전설 합체 (2026-12-22): big step words above the robot while its four parts lock on. */
+.adv-player .hj-robot-actor[data-quad-step] {
+  position: relative;
+}
+.hj-quad-count {
+  position: absolute;
+  top: -48px;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: #1d222b;
+  color: #fff;
+  font:
+    800 26px/1.2 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 0 0 3px #f4c542;
+  animation: hj-quad-pop 0.35s ease-out both;
+}
+@keyframes hj-quad-pop {
+  from {
+    transform: translateX(-50%) scale(0.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hj-quad-count {
+    animation: none;
+  }
+}

@@ -1180,6 +1180,7 @@ export function Village() {
                       // side art agree with it.
                       facing={1}
                       dualCountdown={robot.dualCountdown}
+                      quadStep={robot.quadStep}
                       giant={robot.actor.giant === true}
                     />
                   ) : driving ? (
@@ -1659,8 +1660,9 @@ export function Village() {
                   </>
                 ) : robot.actor ? (
                   <>
-                    {robot.dualCountdown ? (
-                      // The 10 s Dual Rocket fusion can be stopped; Rocket stays.
+                    {robot.dualCountdown || robot.quadStep ? (
+                      // Dual Rocket's 10 s countdown or the 4단 합체 can be stopped; one robot
+                      // stays and nothing is lost.
                       <button
                         className="hj-car-mode hj-fuse-button"
                         onClick={() => robot.cancelFusion()}
