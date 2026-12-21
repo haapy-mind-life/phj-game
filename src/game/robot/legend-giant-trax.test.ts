@@ -61,8 +61,11 @@ test("the watch only lets the fixed teams build up, and generic robots mix freel
   assert.ok(canPickForFusion(["rb-emblus"], "rb-tira"));
   assert.ok(canPickForFusion(["rb-rocket", "rb-rocket-x"], "rb-emblus"));
   assert.ok(canPickForFusion(["rb-emblus", "rb-rocket"], "rb-rocket-x"));
-  assert.equal(canPickForFusion(["rb-emblus", "rb-rocket"], "rb-tira"), false);
-  assert.equal(canPickForFusion(["rb-tira"], "rb-rocket"), false);
+  // Since the 4단 합체 (2026-12-22) Tira may join any part of it; it never fuses as a pair with
+  // a rocket (validFusion), and the four-card case is in legend-quad.test.ts.
+  assert.ok(canPickForFusion(["rb-emblus", "rb-rocket"], "rb-tira"));
+  assert.ok(canPickForFusion(["rb-tira"], "rb-rocket"));
+  assert.equal(canPickForFusion(["rb-tira", "rb-police"], "rb-rocket"), false);
   assert.equal(canPickForFusion(["rb-police"], "rb-rocket"), false);
   assert.ok(canPickForFusion(["rb-police", "rb-fire"], "rb-trax"));
   assert.equal(canPickForFusion(["rb-police", "rb-fire", "rb-sky"], "rb-trax"), false);

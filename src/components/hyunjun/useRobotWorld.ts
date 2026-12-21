@@ -19,6 +19,9 @@ import {
   GIANT_MAX,
   GIANT_MIN,
   GIANT_NAME,
+  LEGEND_QUAD_NAME,
+  LEGEND_QUAD_STEPS,
+  LEGEND_QUAD_STEP_MS,
   LEGEND_TRIO_NAME,
   isRocketPair,
   robotById,
@@ -33,6 +36,7 @@ import {
   gradeOf,
   hitVillain,
   isLegendFusion,
+  isQuadFusion,
   isSpecialFusion,
   isWatchCardAvailable,
   resolveStrike,
@@ -113,6 +117,8 @@ export type RobotActor = {
   dual?: RocketDualState | undefined;
   /** The 대왕 로봇: 3 to 15 picked robots as one giant body. Never saved. */
   giant?: boolean | undefined;
+  /** The 4단 합체 step (1 to 4) while its four robots lock together. Never saved. */
+  quadStep?: number | undefined;
 };
 export type StrikeEffect = { kind: string; from: Point; to: Point; hit: boolean; at: number };
 /** `id` ties delayed mission steps to the mission that started them. */
@@ -375,6 +381,7 @@ export function useRobotWorld({
     const ids = giant ? [...picked] : fusionOrder(picked);
     const special = !giant && isSpecialFusion(ids);
     const legend = !giant && isLegendFusion(ids);
+    const quad = !giant && isQuadFusion(ids);
     for (const id of ids) dispatch({ type: "robot-meet", id });
     clearTimers();
     // The first fusion of a summon adds the members' energy; later ones keep the energy the
@@ -385,6 +392,10 @@ export function useRobotWorld({
     if (!fresh0) setDamage(nextMax - energy);
     const fresh = wrapPoint({ x: pos.x + facing * 110, y: pos.y + 10 });
     const center = actor?.mode === "ride" ? pos : (actor?.pos ?? fresh);
+    if (quad) {
+      fuseQuad(ids, center);
+      return;
+    }
     setActor({
       team: ids,
       mode: actor?.mode ?? "ride",
@@ -419,6 +430,62 @@ export function useRobotWorld({
       );
     });
   };
+  /**
+   * The 4단 합체: four steps of about a second, "1단! 2단! 3단! 4단 합체!", one member locking on
+   * each time (Emblus body, Rocket, Rocket X, Tira's chest). Only the finish is recorded, so a
+   * stop or a map move in between costs nothing.
+   */
+  const fuseQuad = (ids: RobotSpeciesId[], center: Point) => {
+    setActor({
+      team: ids,
+      mode: actor?.mode ?? "ride",
+      phase: "gathering",
+      pos: center,
+      others: ids,
+      form: "robot",
+      giant: false,
+      quadStep: 1,
+    });
+    setWatchOpen(false);
+    message(LEGEND_QUAD_STEPS[0]!.words);
+    LEGEND_QUAD_STEPS.forEach((step, i) => {
+      if (i === 0) return;
+      later(i * LEGEND_QUAD_STEP_MS, () => {
+        setActor((a) =>
+          a?.quadStep ? { ...a, phase: "assembling", others: [], quadStep: i + 1 } : a,
+        );
+        message(step.words);
+      });
+    });
+    later(LEGEND_QUAD_STEPS.length * LEGEND_QUAD_STEP_MS, () => {
+      dispatch({ type: "robot-fuse", ids, giant: false });
+      setActor((a) => (a?.quadStep ? { ...a, phase: "active", quadStep: undefined } : a));
+      message(
+        `4단 합체 완성! ${LEGEND_QUAD_NAME}가 ${teamWeapon(ids).name}을 들었어 ⭐ 힘 ${teamPower(robots, ids)}`,
+      );
+    });
+  };
+  /** Stops a 4단 합체 before it is done: Emblus stays, nothing is recorded or lost. */
+  const cancelQuad = (words = "4단 합체를 멈췄어! 엠블러스만 남았어. 카드는 그대로야.") => {
+    if (!actor?.quadStep) return;
+    clearTimers();
+    setActor((a) =>
+      a?.quadStep
+        ? {
+            ...a,
+            team: ["rb-emblus"],
+            others: [],
+            phase: "active",
+            form: "robot",
+            giant: false,
+            quadStep: undefined,
+          }
+        : a,
+    );
+    // Emblus keeps the energy it had, up to its own smaller bar (as after a split).
+    setDamage(ROBOT_ENERGY - Math.min(energy, ROBOT_ENERGY));
+    message(words);
+  };
   /** Rocket + Rocket X: a 10 s countdown in four steps, then one Dual Rocket (P-01·P-02). */
   const fuseRockets = () => {
     const ids: RobotSpeciesId[] = [...DUO_IDS];
@@ -447,7 +514,7 @@ export function useRobotWorld({
     message("듀얼 로켓 합체 시작! 로켓과 로켓 X가 힘을 모아. 10초만 기다려 줘 ⏱");
   };
   /** Stops a Dual Rocket fusion before it is done: Rocket stays, nothing is recorded. */
-  const cancelFusion = useCallback(
+  const cancelDual = useCallback(
     (words = "합체를 멈췄어! 로켓만 남았어. 카드는 그대로야.") => {
       dualLive.current = 0;
       setActor((a) =>
@@ -731,7 +798,9 @@ export function useRobotWorld({
     if (actor?.phase === "transforming") clearTimers();
     // A Dual Rocket fusion doesn't travel: it stops, and Rocket comes along on its own.
     if (actor?.phase === "dualFusing")
-      cancelFusion("이동해서 듀얼 로켓 합체를 멈췄어. 다시 합체하려면 시계를 열어 봐!");
+      cancelDual("이동해서 듀얼 로켓 합체를 멈췄어. 다시 합체하려면 시계를 열어 봐!");
+    // A 4단 합체 doesn't travel either: it stops, and Emblus comes along on its own.
+    if (actor?.quadStep) cancelQuad("이동해서 4단 합체를 멈췄어. 다시 합체하려면 시계를 열어 봐!");
     setActor((a) => {
       if (!a) return a;
       if (a.phase !== "transforming") return { ...a, pos: { ...at } };
@@ -779,7 +848,10 @@ export function useRobotWorld({
     transform,
     transformLabel,
     dualCountdown,
-    cancelFusion,
+    /** The 4단 합체 step (1 to 4) while it locks together, otherwise null. */
+    quadStep: actor?.quadStep ?? null,
+    /** Stops the Dual Rocket countdown or the 4단 합체 in progress. */
+    cancelFusion: () => (actor?.quadStep ? cancelQuad() : cancelDual()),
     mist: mission?.mode === "cure" ? mission.mist : null,
     clearMist,
     busy,

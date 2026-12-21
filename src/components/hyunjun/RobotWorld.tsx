@@ -63,6 +63,7 @@ export function RobotWorld({
           form={actor.form}
           facing={robot.facing}
           dualCountdown={robot.dualCountdown}
+          quadStep={robot.quadStep}
           giant={actor.giant === true}
         />
       )}
