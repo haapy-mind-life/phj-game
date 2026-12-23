@@ -1,6 +1,11 @@
 import { useId } from "react";
-import type { RobotSpecies } from "@/game/robot/robot-catalog";
-import { isLegendFusion, isQuadFusion, isSpecialFusion } from "@/game/robot/robot-engine";
+import { POLICE_TRIO, type RobotSpecies } from "@/game/robot/robot-catalog";
+import {
+  isLegendFusion,
+  isQuadFusion,
+  isSpecialFusion,
+  isTrinityFusion,
+} from "@/game/robot/robot-engine";
 import { LegendFusionArt, LegendQuadFusionArt, SpecialFusionArt } from "./RobotRosterArt";
 import "./robot-fusion.css";
 
@@ -593,6 +598,25 @@ function WingHalf({ m }: { m: RobotSpecies }) {
 }
 
 /** Weapon at the right hand (hand ≈ 144,155 in base coordinates). */
+/** 트리니X's police cap (Hyunjun's request, 2026-12-23): a plain navy cap with a gold badge
+ * for now; Hyunjun said his cap has "something long" on it and will show a picture. It sits
+ * over the siren on the head. */
+function PoliceCap() {
+  return (
+    <g className="hj-fpart hj-fpart-cap" data-cap="police">
+      <path d="M74 46C72 22 128 22 126 46Z" fill="#1b2f6b" stroke={OUTLINE} strokeWidth="3" />
+      <rect x="75" y="39" width="50" height="8" rx="2" fill="#111a33" />
+      <path d="M70 46h60q-3 9-30 9q-27 0-30-9z" fill="#111a33" stroke={OUTLINE} strokeWidth="2" />
+      <path
+        d="M100 25l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"
+        fill={GOLD}
+        stroke={GOLD_DARK}
+        strokeWidth="1.5"
+      />
+    </g>
+  );
+}
+
 function Weapon({ m, out }: { m: RobotSpecies; out: boolean }) {
   if (m.family === "police") {
     return out ? (
@@ -719,8 +743,8 @@ function Weapon({ m, out }: { m: RobotSpecies; out: boolean }) {
 }
 
 export function FusedRobotArt({
-  team,
-  grades,
+  team: picked,
+  grades: pickedGrades,
   weaponOut,
   moving = false,
   size = 120,
@@ -738,6 +762,13 @@ export function FusedRobotArt({
   /** 4단 합체 only: how many of its four steps are locked (1 to 4); finished when left out. */
   quadStep?: number | null;
 }) {
+  // 트리니X always stands the same way: Blue Cabi head and body, truck arms, bus legs.
+  const trinity = isTrinityFusion(picked.map((m) => m.id));
+  const order = trinity
+    ? POLICE_TRIO.map((id) => picked.findIndex((m) => m.id === id))
+    : picked.map((_, i) => i);
+  const team = order.map((i) => picked[i]!);
+  const grades = order.map((i) => pickedGrades[i] ?? 0);
   const rawId = useId();
   const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, "");
   const core = team[0];
@@ -795,6 +826,7 @@ export function FusedRobotArt({
       role="img"
       aria-label={label}
       data-fusion={team.length}
+      data-fusion-name={trinity ? "police-trinity" : undefined}
       data-fusion-phase={phase}
       data-part-head={core.id}
       data-part-torso={core.id}
@@ -858,6 +890,7 @@ export function FusedRobotArt({
           <g className="hj-fpart hj-fpart-head">
             <Head m={core} grade={g0} />
           </g>
+          {trinity && <PoliceCap />}
           <g className="hj-fpart hj-fpart-arms">
             <g className="hj-farm hj-farm-l">
               <Arm m={armsM} grade={g1} side="l" />

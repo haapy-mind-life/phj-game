@@ -4,9 +4,25 @@ import type { RobotSpecies } from "@/game/robot/robot-catalog";
 // Machine robots for the robot fusion world: visor and lamp eyes, never a human face.
 // Drawn in a 120×150 box so a fusion can place several bodies in one picture.
 function RobotBody({ robot, grade = 0 }: { robot: RobotSpecies; grade?: number }) {
-  const { color, accent, family, mark } = robot;
+  const { color, accent, family, mark, vehicle } = robot;
   return (
     <g>
+      {vehicle === "truck" && (
+        // Police truck: a cargo box on its back, with a blue stripe.
+        <g data-vehicle="truck">
+          <rect
+            x="20"
+            y="36"
+            width="80"
+            height="26"
+            rx="4"
+            fill="#d5dde3"
+            stroke="#2f3a44"
+            strokeWidth="3"
+          />
+          <rect x="20" y="46" width="80" height="6" fill="#3f6fd1" />
+        </g>
+      )}
       {family === "sky" && (
         <g fill={accent} stroke={color} strokeWidth="4" strokeLinejoin="round">
           <path d="M34 66L4 50L10 86L34 84Z" />
@@ -106,6 +122,33 @@ function RobotBody({ robot, grade = 0 }: { robot: RobotSpecies; grade?: number }
       )}
       {family === "sky" && (
         <path d="M60 4l8 16H52z" fill={accent} stroke="#2f3a44" strokeWidth="3" />
+      )}
+      {vehicle === "bus" && (
+        // Police bus: a row of windows across the belly and bus wheels at the knees.
+        <g data-vehicle="bus">
+          <rect
+            x="30"
+            y="94"
+            width="60"
+            height="12"
+            rx="3"
+            fill="#ffffff"
+            stroke="#2f3a44"
+            strokeWidth="2"
+          />
+          <g fill="#7fc8ff">
+            <rect x="34" y="96" width="11" height="8" rx="2" />
+            <rect x="49" y="96" width="11" height="8" rx="2" />
+            <rect x="64" y="96" width="11" height="8" rx="2" />
+            <rect x="79" y="96" width="8" height="8" rx="2" />
+          </g>
+        </g>
+      )}
+      {vehicle && (
+        <g fill="#2f3a44" stroke="#9aa5ae" strokeWidth="2">
+          <circle cx="46" cy="122" r="7" />
+          <circle cx="74" cy="122" r="7" />
+        </g>
       )}
       {mark === "bolt" && (
         <g fill="#ffe45c" stroke="#2f3a44" strokeWidth="2">

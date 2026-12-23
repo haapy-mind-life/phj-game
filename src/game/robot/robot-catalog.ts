@@ -15,6 +15,8 @@ export type RobotSpeciesId =
   | "rb-bluecabi"
   | "rb-golden-kaldkeite"
   | "rb-trax"
+  | "rb-police-bus"
+  | "rb-police-truck"
   | RosterId
   | DuoId
   | LegendId;
@@ -49,6 +51,16 @@ export const LEGEND_QUAD_STEPS: readonly { part: RobotSpeciesId; words: string }
   { part: "rb-tira", words: "4단 합체! 티라 가슴에 쿵!" },
 ];
 export const LEGEND_QUAD_STEP_MS = 1000;
+/** Blue Cabi + Police Truck + Police Bus as one body (Hyunjun's request, 2026-12-23): Blue Cabi
+ * is the head and body, the truck the arms and weapon, the bus the legs and wings, in this order.
+ * The finished robot wears a police cap. The look is our own, not a copy of any toy. */
+export const POLICE_TRIO: readonly RobotSpeciesId[] = [
+  "rb-bluecabi",
+  "rb-police-truck",
+  "rb-police-bus",
+];
+/** The name Hyunjun chose with his parent on 2026-12-23. */
+export const POLICE_TRIO_NAME = "트리니X";
 /** The six legendary robots (requirements v3 RA-102): their own robots, not the six above. */
 export type LegendId =
   "lg-shield" | "lg-wing" | "lg-deep" | "lg-steel" | "lg-thunder" | "lg-guardian";
@@ -90,6 +102,8 @@ export type RobotSpecies = {
   abilities?: readonly string[];
   /** World size against a regular robot (cards stay one size so they stay readable). */
   worldScale?: number;
+  /** Vehicle details drawn on the robot body (windows and wheels of a bus, a truck's cargo box). */
+  vehicle?: "bus" | "truck";
 };
 export const CARD_USES_TO_UNLOCK = 7;
 const SWORD: Weapon = { name: "빛 검", kind: "sword", range: 170, cooldownMs: 1100 };
@@ -279,6 +293,36 @@ export const ROBOTS: readonly RobotSpecies[] = [
     starter: true,
     summonOnly: true,
   },
+  // Hyunjun's police bus and police truck (2026-12-23). Regular robots on their own; with Blue
+  // Cabi they make 트리니X.
+  {
+    id: "rb-police-bus",
+    name: "경찰 버스 로봇",
+    workName: "경찰 버스",
+    family: "police",
+    skill: "버스 돌진",
+    color: "#24489e",
+    accent: "#bfe6ff",
+    mark: "none",
+    weapon: { ...CANNON, name: "사이렌 대포", range: 260, cooldownMs: 1200 },
+    starter: true,
+    role: "경찰 버스 · 트리니X의 다리와 날개",
+    vehicle: "bus",
+  },
+  {
+    id: "rb-police-truck",
+    name: "경찰 트럭 로봇",
+    workName: "경찰 트럭",
+    family: "police",
+    skill: "트럭 펀치",
+    color: "#3a4a6e",
+    accent: "#ffd23f",
+    mark: "none",
+    weapon: { ...SWORD, name: "강철 주먹", range: 180, cooldownMs: 1000 },
+    starter: true,
+    role: "경찰 트럭 · 트리니X의 팔과 무기",
+    vehicle: "truck",
+  },
 ];
 /** The six robots the watch shows first; the two others stay in the watch underneath. */
 export const FEATURED_MAIN: readonly RobotSpeciesId[] = [
@@ -311,6 +355,13 @@ export const LEGEND_QUAD_SWORD: Weapon = {
   kind: "antidote",
   range: 320,
   cooldownMs: 800,
+};
+/** 트리니X's weapon: the truck's fists carry a long lightning blade. */
+export const POLICE_TRIO_SWORD: Weapon = {
+  name: "트리니X 번개 검",
+  kind: "sword",
+  range: 330,
+  cooldownMs: 750,
 };
 /** The giant fusion picks 3 to 15 robots from the watch (Hyunjun, 2026-12-12). */
 export const GIANT_MIN = 3;
@@ -423,6 +474,9 @@ export const isLegendTrio = (ids: readonly unknown[]) =>
 /** Exactly Emblus, Rocket, Rocket X and Tira, in any order. */
 export const isLegendQuad = (ids: readonly unknown[]) =>
   ids.length === 4 && LEGEND_QUAD.every((id) => ids.includes(id));
+/** Exactly Blue Cabi, Police Truck and Police Bus, in any order. */
+export const isPoliceTrio = (ids: readonly unknown[]) =>
+  ids.length === 3 && POLICE_TRIO.every((id) => ids.includes(id));
 /** Exactly Rocket and Rocket X, in either order. */
 export const isRocketPair = (ids: readonly unknown[]) =>
   ids.length === 2 && ids.includes("rb-rocket") && ids.includes("rb-rocket-x");

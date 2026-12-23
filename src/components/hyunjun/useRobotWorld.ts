@@ -23,6 +23,7 @@ import {
   LEGEND_QUAD_STEPS,
   LEGEND_QUAD_STEP_MS,
   LEGEND_TRIO_NAME,
+  POLICE_TRIO_NAME,
   isRocketPair,
   robotById,
   type RobotMissionMode,
@@ -38,6 +39,7 @@ import {
   isLegendFusion,
   isQuadFusion,
   isSpecialFusion,
+  isTrinityFusion,
   isWatchCardAvailable,
   resolveStrike,
   teamPower,
@@ -382,6 +384,7 @@ export function useRobotWorld({
     const special = !giant && isSpecialFusion(ids);
     const legend = !giant && isLegendFusion(ids);
     const quad = !giant && isQuadFusion(ids);
+    const trinity = !giant && isTrinityFusion(ids);
     for (const id of ids) dispatch({ type: "robot-meet", id });
     clearTimers();
     // The first fusion of a summon adds the members' energy; later ones keep the energy the
@@ -409,11 +412,13 @@ export function useRobotWorld({
     message(
       giant
         ? `${GIANT_NAME} 합체 시작! 로봇 ${ids.length}대가 모여서 한 몸이 돼 👑`
-        : legend
-          ? "전설 특수 합체 시작! 엠블러스 몸에 로켓은 빨간 팔, 로켓 X는 파란 팔로!"
-          : special
-            ? "특수 합체 시작! 티라 머리는 엠블러스 가슴으로, 꼬리와 손발은 해독 칼로!"
-            : `${ids.length}단 합체 시작! ${ids.map((id) => robotById(id).name).join(" + ")}`,
+        : trinity
+          ? `${POLICE_TRIO_NAME} 합체 시작! 블루카비 몸에 경찰 트럭은 팔, 경찰 버스는 다리와 날개로!`
+          : legend
+            ? "전설 특수 합체 시작! 엠블러스 몸에 로켓은 빨간 팔, 로켓 X는 파란 팔로!"
+            : special
+              ? "특수 합체 시작! 티라 머리는 엠블러스 가슴으로, 꼬리와 손발은 해독 칼로!"
+              : `${ids.length}단 합체 시작! ${ids.map((id) => robotById(id).name).join(" + ")}`,
     );
     later(GATHER_MS, () => setActor((a) => (a ? { ...a, phase: "assembling", others: [] } : a)));
     later(GATHER_MS + ASSEMBLE_MS, () => {
@@ -422,11 +427,13 @@ export function useRobotWorld({
       message(
         giant
           ? `${GIANT_NAME} 완성! 로봇 ${ids.length}대가 한 몸이 됐어 👑 힘 ${teamPower(robots, ids)} · ${teamWeapon(ids, true).name}`
-          : legend
-            ? `전설 특수 합체 완성! ${LEGEND_TRIO_NAME}가 ${teamWeapon(ids).name}을 들었어 🌟 힘 ${teamPower(robots, ids)}`
-            : special
-              ? `특수 합체 완성! 엠블러스가 ${teamWeapon(ids).name}을 들었어 🟢 힘 ${teamPower(robots, ids)}`
-              : `${ids.length}단 합체 완성! 한 몸이 된 합체 로봇이야 💥 힘 ${teamPower(robots, ids)} · ${teamWeapon(ids).name}`,
+          : trinity
+            ? `${POLICE_TRIO_NAME} 완성! 경찰 모자를 쓰고 ${teamWeapon(ids).name}을 들었어 🚓 엄청 강해! 힘 ${teamPower(robots, ids)}`
+            : legend
+              ? `전설 특수 합체 완성! ${LEGEND_TRIO_NAME}가 ${teamWeapon(ids).name}을 들었어 🌟 힘 ${teamPower(robots, ids)}`
+              : special
+                ? `특수 합체 완성! 엠블러스가 ${teamWeapon(ids).name}을 들었어 🟢 힘 ${teamPower(robots, ids)}`
+                : `${ids.length}단 합체 완성! 한 몸이 된 합체 로봇이야 💥 힘 ${teamPower(robots, ids)} · ${teamWeapon(ids).name}`,
       );
     });
   };

@@ -11,6 +11,8 @@ import {
   LEGEND_QUAD_NAME,
   LEGEND_TRIO_NAME,
   LEGENDS,
+  POLICE_TRIO,
+  POLICE_TRIO_NAME,
   ROBOTS,
   isDuoId,
   isRosterId,
@@ -22,6 +24,7 @@ import {
   gradeOf,
   isLegendFusion,
   isQuadFusion,
+  isTrinityFusion,
   isWatchCardAvailable,
   type RobotProgress,
 } from "@/game/robot/robot-engine";
@@ -79,7 +82,6 @@ export function RobotWatch({
     onSplit: () => void;
   };
 }) {
-  const available = ALL_ROBOTS.filter((r) => !r.summonOnly && isWatchCardAvailable(progress, r.id));
   const [selected, setSelected] = useState<RobotSpeciesId>(team[0] ?? "rb-police");
   const [picks, setPicks] = useState<RobotSpeciesId[]>([]);
   const chosen = ALL_ROBOTS.find((r) => r.id === selected)!;
@@ -87,6 +89,15 @@ export function RobotWatch({
   const roles = picks.length > 2 ? ROLES_3 : ROLES_2;
   // 대왕 로봇 mode: any 3 to 15 robots, pairs and legends included, become one giant.
   const [giantMode, setGiantMode] = useState(false);
+  // Blue Cabi is summon-only, but in 2·3 mode it can be the body of 트리니X.
+  const available = ALL_ROBOTS.filter(
+    (r) =>
+      (!r.summonOnly || (!giantMode && POLICE_TRIO.includes(r.id))) &&
+      isWatchCardAvailable(progress, r.id),
+  );
+  const trinityPick = !giantMode && picks.includes("rb-bluecabi");
+  const trinityReady = trinityPick && isTrinityFusion(picks);
+  const trinityOpen = POLICE_TRIO.every((id) => isWatchCardAvailable(progress, id));
   // Tira with a rocket can only be the 4단 합체 (Emblus, Rocket, Rocket X and Tira).
   const quadPick = !giantMode && picks.includes("rb-tira") && picks.some(isDuoId);
   const quadReady = quadPick && isQuadFusion(picks);
@@ -112,6 +123,7 @@ export function RobotWatch({
     : picks.length >= 2 &&
       (!legendPick || legendReady) &&
       (!quadPick || quadReady) &&
+      (!trinityPick || trinityReady) &&
       !(picks.length === 2 && picks.includes("rb-emblus") && picks.some(isDuoId));
   const summonCard = (r: (typeof ROBOTS)[number]) => {
     const open = isWatchCardAvailable(progress, r.id);
@@ -249,22 +261,37 @@ export function RobotWatch({
                 ⭐ 4단 합체
               </button>
             )}
+            {!giantMode && (
+              <button
+                className={`hj-watch-row-button${trinityReady ? " chosen" : ""}`}
+                aria-pressed={trinityReady}
+                disabled={!trinityOpen}
+                data-trinity-quick
+                onClick={() => setPicks([...POLICE_TRIO])}
+              >
+                🚓 {POLICE_TRIO_NAME}
+              </button>
+            )}
             <p className="hj-watch-help">
               {giantMode
                 ? `${GIANT_NAME}는 로봇을 ${GIANT_MIN}개에서 ${GIANT_MAX}개까지 골라서 한 몸으로 합체해! 지금 ${picks.length}개 골랐어.`
-                : quadPick
-                  ? quadReady
-                    ? `⭐ 4단 합체 준비 완료! 엠블러스 몸에 로켓은 빨간 팔, 로켓 X는 파란 팔, 티라는 가슴이 돼.`
-                    : `티라·엠블러스·로켓·로켓 X는 넷이 ${LEGEND_QUAD_NAME}해! 남은 로봇을 마저 골라 줘.`
-                  : legendPick
-                    ? `엠블러스·로켓·로켓 X는 셋이 전설 특수 합체해! 엠블러스 몸에 로켓은 빨간 팔, 로켓 X는 파란 팔이 돼.${legendReady ? " 티라까지 고르면 4단 합체야!" : " 남은 로봇을 마저 골라 줘."}`
-                    : specialPick
-                      ? picks.length === 1 && picks[0] === "rb-emblus"
-                        ? "엠블러스는 티라와 특수 합체, 로켓·로켓 X와 셋이 전설 특수 합체, 넷이 모이면 4단 합체를 해!"
-                        : "티라와 엠블러스는 둘이 특수 합체해! 티라 머리는 가슴, 꼬리와 손발은 해독 칼이 돼."
-                      : rocketPick
-                        ? "로켓과 로켓 X는 둘이 듀얼 로켓으로 합체해! 엠블러스까지 고르면 셋이 전설 특수 합체, 티라까지 넷이면 4단 합체야."
-                        : "로봇을 2개 또는 3개 눌러 봐! 처음 고른 로봇이 머리·몸, 두 번째가 팔·무기, 세 번째가 다리·날개가 돼."}
+                : trinityPick
+                  ? trinityReady
+                    ? `🚓 ${POLICE_TRIO_NAME} 준비 완료! 블루카비는 머리·몸, 경찰 트럭은 팔·무기, 경찰 버스는 다리·날개가 되고 경찰 모자를 써.`
+                    : `블루카비는 경찰 버스·경찰 트럭과 셋이 ${POLICE_TRIO_NAME}로 합체해! 남은 로봇을 마저 골라 줘.`
+                  : quadPick
+                    ? quadReady
+                      ? `⭐ 4단 합체 준비 완료! 엠블러스 몸에 로켓은 빨간 팔, 로켓 X는 파란 팔, 티라는 가슴이 돼.`
+                      : `티라·엠블러스·로켓·로켓 X는 넷이 ${LEGEND_QUAD_NAME}해! 남은 로봇을 마저 골라 줘.`
+                    : legendPick
+                      ? `엠블러스·로켓·로켓 X는 셋이 전설 특수 합체해! 엠블러스 몸에 로켓은 빨간 팔, 로켓 X는 파란 팔이 돼.${legendReady ? " 티라까지 고르면 4단 합체야!" : " 남은 로봇을 마저 골라 줘."}`
+                      : specialPick
+                        ? picks.length === 1 && picks[0] === "rb-emblus"
+                          ? "엠블러스는 티라와 특수 합체, 로켓·로켓 X와 셋이 전설 특수 합체, 넷이 모이면 4단 합체를 해!"
+                          : "티라와 엠블러스는 둘이 특수 합체해! 티라 머리는 가슴, 꼬리와 손발은 해독 칼이 돼."
+                        : rocketPick
+                          ? "로켓과 로켓 X는 둘이 듀얼 로켓으로 합체해! 엠블러스까지 고르면 셋이 전설 특수 합체, 티라까지 넷이면 4단 합체야."
+                          : "로봇을 2개 또는 3개 눌러 봐! 처음 고른 로봇이 머리·몸, 두 번째가 팔·무기, 세 번째가 다리·날개가 돼."}
             </p>
             <div className="hj-watch-cards" role="group" aria-label="합체할 로봇 고르기">
               {available.map((r) => {
@@ -285,40 +312,48 @@ export function RobotWatch({
                       {at >= 0
                         ? giantMode
                           ? `👑 ${at + 1}번째`
-                          : quadPick
-                            ? r.id === "rb-emblus"
-                              ? "몸"
-                              : r.id === "rb-rocket"
-                                ? "빨간 팔·날개"
-                                : r.id === "rb-rocket-x"
-                                  ? "파란 팔·지느러미"
-                                  : "가슴·꼬리 칼"
-                            : legendPick
+                          : trinityPick
+                            ? r.id === "rb-bluecabi"
+                              ? "머리·몸"
+                              : r.id === "rb-police-truck"
+                                ? "팔·무기"
+                                : "다리·날개"
+                            : quadPick
                               ? r.id === "rb-emblus"
-                                ? "몸·가슴"
+                                ? "몸"
                                 : r.id === "rb-rocket"
                                   ? "빨간 팔·날개"
-                                  : "파란 팔·날개"
-                              : specialPick
+                                  : r.id === "rb-rocket-x"
+                                    ? "파란 팔·지느러미"
+                                    : "가슴·꼬리 칼"
+                              : legendPick
                                 ? r.id === "rb-emblus"
-                                  ? "몸·손"
-                                  : "가슴·해독 칼"
-                                : rocketPick
-                                  ? r.id === "rb-rocket"
-                                    ? "빨간 쪽"
-                                    : "파란 쪽"
-                                  : `${at + 1}. ${roles[at]}`
+                                  ? "몸·가슴"
+                                  : r.id === "rb-rocket"
+                                    ? "빨간 팔·날개"
+                                    : "파란 팔·날개"
+                                : specialPick
+                                  ? r.id === "rb-emblus"
+                                    ? "몸·손"
+                                    : "가슴·해독 칼"
+                                  : rocketPick
+                                    ? r.id === "rb-rocket"
+                                      ? "빨간 쪽"
+                                      : "파란 쪽"
+                                    : `${at + 1}. ${roles[at]}`
                         : giantMode
                           ? "고르기"
-                          : r.id === "rb-emblus"
-                            ? "특수·전설"
-                            : r.id === "rb-tira"
-                              ? "특수·4단"
-                              : isRosterId(r.id)
-                                ? "특수 합체"
-                                : isDuoId(r.id)
-                                  ? "듀얼·전설"
-                                  : "고르기"}
+                          : r.id === "rb-bluecabi"
+                            ? "트리니X"
+                            : r.id === "rb-emblus"
+                              ? "특수·전설"
+                              : r.id === "rb-tira"
+                                ? "특수·4단"
+                                : isRosterId(r.id)
+                                  ? "특수 합체"
+                                  : isDuoId(r.id)
+                                    ? "듀얼·전설"
+                                    : "고르기"}
                     </small>
                   </button>
                 );
@@ -355,11 +390,13 @@ export function RobotWatch({
                     weaponOut={false}
                     size={150}
                     label={
-                      quadReady
-                        ? `${LEGEND_QUAD_NAME} 미리보기`
-                        : legendReady
-                          ? `${LEGEND_TRIO_NAME} 미리보기`
-                          : `${picks.length}단 합체 미리보기`
+                      trinityReady
+                        ? `${POLICE_TRIO_NAME} 미리보기`
+                        : quadReady
+                          ? `${LEGEND_QUAD_NAME} 미리보기`
+                          : legendReady
+                            ? `${LEGEND_TRIO_NAME} 미리보기`
+                            : `${picks.length}단 합체 미리보기`
                     }
                     phase="fused"
                   />
@@ -377,20 +414,24 @@ export function RobotWatch({
                   ? `${GIANT_NAME} 합체 시작! (${picks.length}대)`
                   : `${GIANT_MIN}개 이상 골라 줘`
                 : canFuse
-                  ? quadReady
-                    ? "4단 합체 시작!"
-                    : legendReady
-                      ? "전설 특수 합체 시작!"
-                      : specialPick
-                        ? "특수 합체 시작!"
-                        : rocketPick
-                          ? "듀얼 로켓 합체 시작!"
-                          : `${picks.length}단 합체 시작!`
-                  : quadPick
-                    ? "4단 합체 로봇을 마저 골라 줘"
-                    : specialPick || rocketPick || legendPick
-                      ? "짝꿍 로봇을 골라 줘"
-                      : "2개 이상 골라 줘"}
+                  ? trinityReady
+                    ? `${POLICE_TRIO_NAME} 합체 시작!`
+                    : quadReady
+                      ? "4단 합체 시작!"
+                      : legendReady
+                        ? "전설 특수 합체 시작!"
+                        : specialPick
+                          ? "특수 합체 시작!"
+                          : rocketPick
+                            ? "듀얼 로켓 합체 시작!"
+                            : `${picks.length}단 합체 시작!`
+                  : trinityPick
+                    ? "트리니X 로봇을 마저 골라 줘"
+                    : quadPick
+                      ? "4단 합체 로봇을 마저 골라 줘"
+                      : specialPick || rocketPick || legendPick
+                        ? "짝꿍 로봇을 골라 줘"
+                        : "2개 이상 골라 줘"}
             </button>
             {team.length > 1 && (
               <button className="hj-watch-row-button" onClick={onSplit}>
