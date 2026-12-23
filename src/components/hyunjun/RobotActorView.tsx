@@ -8,6 +8,7 @@ import {
 } from "@/game/robot/robot-catalog";
 import type { RobotForm } from "@/game/robot/robot-forms";
 import type { DualStep } from "@/game/robot/rocket-dual";
+import { TRINIX_HEART_MEET_MS } from "@/game/robot/trinix-heart";
 import { FusedRobotArt } from "./FusedRobotArt";
 import { GiantFusionArt } from "./GiantArt";
 import { SummonBeamArt } from "./MissionArt";
@@ -76,6 +77,7 @@ export function RobotActorView({
   dualCountdown = null,
   giant = false,
   quadStep = null,
+  heart = null,
 }: {
   team: RobotSpecies[];
   others: RobotSpecies[];
@@ -96,6 +98,8 @@ export function RobotActorView({
   giant?: boolean;
   /** The 4단 합체 step (1 to 4) while it locks together. */
   quadStep?: number | null;
+  /** 트리니X's heart check while it runs: three hearts fly to the middle. */
+  heart?: { startedAt: number } | null;
 }) {
   const core = team[0];
   if (!core) return null;
@@ -122,6 +126,7 @@ export function RobotActorView({
       data-form={form}
       data-giant={giant ? "yes" : "no"}
       data-quad-step={quadStep ?? undefined}
+      data-heart={heart ? "running" : undefined}
       data-x={Math.round(world.x)}
       data-y={Math.round(world.y)}
       style={style}
@@ -130,6 +135,27 @@ export function RobotActorView({
         // Big step words so Hyunjun can shout along: 1단! 2단! 3단! 4단 합체!
         <div key={quadStep} className="hj-quad-count" role="status" data-quad-count={quadStep}>
           {LEGEND_QUAD_STEPS[quadStep - 1]?.words.split("!")[0]}!
+        </div>
+      )}
+      {heart && (
+        // Three hearts (one per robot) meet in the middle; the 💗 button wins when they meet.
+        <div
+          key={heart.startedAt}
+          className="hj-heart-sync"
+          role="status"
+          aria-label="마음을 하나로! 하트가 만날 때 눌러!"
+          style={{ "--meet": `${TRINIX_HEART_MEET_MS}ms` } as CSSProperties}
+        >
+          <span className="hj-heart-goal" aria-hidden="true" />
+          <span className="hj-heart h1" aria-hidden="true">
+            💙
+          </span>
+          <span className="hj-heart h2" aria-hidden="true">
+            💛
+          </span>
+          <span className="hj-heart h3" aria-hidden="true">
+            🩵
+          </span>
         </div>
       )}
       {phase === "summoning" && (

@@ -598,12 +598,19 @@ function WingHalf({ m }: { m: RobotSpecies }) {
 }
 
 /** Weapon at the right hand (hand ≈ 144,155 in base coordinates). */
-/** 트리니X's police cap (Hyunjun's request, 2026-12-23): a plain navy cap with a gold badge
- * for now; Hyunjun said his cap has "something long" on it and will show a picture. It sits
- * over the siren on the head. */
+/** 트리니X's police cap (Hyunjun's request, 2026-12-23): a navy cap with a gold badge, two long
+ * long antennas rising from its sides with glowing tips (made longer on 2026-12-23, kept inside
+ * the picture), and a glowing visor over the eyes. Hyunjun
+ * asked for "something long" on the cap; the design is our own. It sits over the head's siren. */
 function PoliceCap() {
   return (
-    <g className="hj-fpart hj-fpart-cap" data-cap="police">
+    <g className="hj-fpart hj-fpart-cap" data-cap="police-antenna">
+      <g data-cap-part="antennas" fill={SILVER} stroke={OUTLINE} strokeWidth="2.5">
+        <path d="M80 38L42 17L47 11L88 33Z" />
+        <path d="M120 38L158 17L153 11L112 33Z" />
+        <circle className="hj-fsiren blue" cx="44" cy="14" r="5" fill="#5d9bff" />
+        <circle className="hj-fsiren red" cx="156" cy="14" r="5" fill="#ff5d5d" />
+      </g>
       <path d="M74 46C72 22 128 22 126 46Z" fill="#1b2f6b" stroke={OUTLINE} strokeWidth="3" />
       <rect x="75" y="39" width="50" height="8" rx="2" fill="#111a33" />
       <path d="M70 46h60q-3 9-30 9q-27 0-30-9z" fill="#111a33" stroke={OUTLINE} strokeWidth="2" />
@@ -612,6 +619,19 @@ function PoliceCap() {
         fill={GOLD}
         stroke={GOLD_DARK}
         strokeWidth="1.5"
+      />
+      <rect
+        data-cap-part="visor"
+        className="hj-feye"
+        x="81"
+        y="54"
+        width="38"
+        height="13"
+        rx="6"
+        fill="#7fe3ff"
+        fillOpacity="0.75"
+        stroke="#e9fbff"
+        strokeWidth="2"
       />
     </g>
   );
