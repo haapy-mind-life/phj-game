@@ -537,3 +537,17 @@
     animation: none;
   }
 }
+.hj-fused .hj-trinix-rays {
+  transform-origin: 100px 110px;
+  animation: hj-trinix-rays 6s linear infinite;
+}
+@keyframes hj-trinix-rays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hj-fused .hj-trinix-rays {
+    animation: none;
+  }
+}

@@ -652,8 +652,8 @@ const Spark = ({ x, y, r, delay }: { x: number; y: number; r: number; delay: str
 /**
  * 트리니X's sword (Hyunjun, 2026-12-23: "the sword matters"). The police bus carries a sword
  * summoner; when the weapon comes out, the summoner sends the sword to the right hand with a
- * flash. A big, broad, shining blade of our own design. Stowed, only the summoner box shows at
- * the hip.
+ * flash. Two big, broad, shining blades of our own design, one in each hand, with light spreading
+ * out behind the robot. Stowed, only the summoner box shows at the hip.
  */
 function TrinixSword({ out }: { out: boolean }) {
   return out ? (
@@ -716,6 +716,28 @@ function TrinixSword({ out }: { out: boolean }) {
       />
       <path d="M156 116v16M151 128h10" stroke={GOLD} strokeWidth="2.5" strokeLinecap="round" />
       <circle className="hj-fsiren blue" cx="156" cy="136" r="2" fill="#7fe3ff" />
+    </g>
+  );
+}
+
+/** Light that spreads out behind 트리니X while its two swords are out. */
+function TrinixRays() {
+  return (
+    <g className="hj-trinix-rays" data-trinix-rays aria-hidden="true">
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (i * Math.PI) / 6;
+        const w = Math.PI / 30;
+        const p = (t: number) =>
+          `${(100 + Math.cos(t) * 95).toFixed(1)} ${(110 + Math.sin(t) * 95).toFixed(1)}`;
+        return (
+          <path
+            key={i}
+            d={`M100 110L${p(a - w)}L${p(a + w)}Z`}
+            fill={i % 2 ? "#bfe6ff" : "#fff2a8"}
+            opacity=".7"
+          />
+        );
+      })}
     </g>
   );
 }
@@ -961,6 +983,7 @@ export function FusedRobotArt({
       )}
       <g transform={scale}>
         <g className="hj-fbody">
+          {trinity && weaponOut && <TrinixRays />}
           {stage === 3 && (
             <g className="hj-fpart hj-fpart-wings">
               <WingHalf m={legsM} />
@@ -997,6 +1020,12 @@ export function FusedRobotArt({
           <g className="hj-fpart hj-fpart-arms">
             <g className="hj-farm hj-farm-l">
               <Arm m={armsM} grade={g1} side="l" />
+              {trinity && weaponOut && (
+                // 트리니X holds a sword in each hand: the left one mirrors the right.
+                <g transform={MIRROR}>
+                  <TrinixSword out />
+                </g>
+              )}
             </g>
             <g className="hj-farm hj-farm-r">
               <g transform={MIRROR}>
