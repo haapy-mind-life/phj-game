@@ -499,3 +499,41 @@
     animation-timing-function: steps(5, end);
   }
 }
+/* 트리니X's sword: a summon flash at the hand and twinkling sparkles along the blade. */
+.hj-fused .hj-trinix-summon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hj-trinix-summon 0.6s ease-out both;
+}
+.hj-fused .hj-trinix-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hj-trinix-twinkle 1.2s ease-in-out infinite;
+}
+@keyframes hj-trinix-summon {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+@keyframes hj-trinix-twinkle {
+  0%,
+  100% {
+    transform: scale(0.5);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hj-fused .hj-trinix-summon,
+  .hj-fused .hj-trinix-spark {
+    animation: none;
+  }
+}

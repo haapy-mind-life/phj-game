@@ -144,6 +144,27 @@ function RobotBody({ robot, grade = 0 }: { robot: RobotSpecies; grade?: number }
           </g>
         </g>
       )}
+      {vehicle === "bus" && (
+        // The bus carries the sword summoner that hands 트리니X its sword.
+        <g data-vehicle-part="sword-summoner">
+          <rect
+            x="16"
+            y="70"
+            width="19"
+            height="20"
+            rx="3"
+            fill="#1b2f6b"
+            stroke="#2f3a44"
+            strokeWidth="2"
+          />
+          <path
+            d="M25.5 73v11M21.5 81h8"
+            stroke="#f5c542"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+        </g>
+      )}
       {vehicle && (
         <g fill="#2f3a44" stroke="#9aa5ae" strokeWidth="2">
           <circle cx="46" cy="122" r="7" />

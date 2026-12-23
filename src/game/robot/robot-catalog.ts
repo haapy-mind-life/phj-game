@@ -300,13 +300,13 @@ export const ROBOTS: readonly RobotSpecies[] = [
     name: "경찰 버스 로봇",
     workName: "경찰 버스",
     family: "police",
-    skill: "버스 돌진",
+    skill: "칼 소환",
     color: "#24489e",
     accent: "#bfe6ff",
     mark: "none",
     weapon: { ...CANNON, name: "사이렌 대포", range: 260, cooldownMs: 1200 },
     starter: true,
-    role: "경찰 버스 · 트리니X의 다리와 날개",
+    role: "경찰 버스 · 칼 소환 장비 · 트리니X의 다리와 날개",
     vehicle: "bus",
   },
   {
@@ -356,9 +356,10 @@ export const LEGEND_QUAD_SWORD: Weapon = {
   range: 320,
   cooldownMs: 800,
 };
-/** 트리니X's weapon: the truck's fists carry a long lightning blade. */
+/** 트리니X's weapon: the big sword that the police bus's summoner sends to the truck's hands
+ * ("the sword matters", Hyunjun 2026-12-23). */
 export const POLICE_TRIO_SWORD: Weapon = {
-  name: "트리니X 번개 검",
+  name: "트리니X 소환 검",
   kind: "sword",
   range: 330,
   cooldownMs: 750,

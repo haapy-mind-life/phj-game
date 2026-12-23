@@ -637,6 +637,89 @@ function PoliceCap() {
   );
 }
 
+/** 4-point sparkle around 트리니X's sword. */
+const Spark = ({ x, y, r, delay }: { x: number; y: number; r: number; delay: string }) => (
+  <path
+    className="hj-trinix-spark"
+    style={{ animationDelay: delay }}
+    d={`M${x} ${y - r}L${x + r * 0.28} ${y - r * 0.28}L${x + r} ${y}L${x + r * 0.28} ${y + r * 0.28}L${x} ${y + r}L${x - r * 0.28} ${y + r * 0.28}L${x - r} ${y}L${x - r * 0.28} ${y - r * 0.28}Z`}
+    fill="#fffbe0"
+    stroke="#ffd23f"
+    strokeWidth="1"
+  />
+);
+
+/**
+ * 트리니X's sword (Hyunjun, 2026-12-23: "the sword matters"). The police bus carries a sword
+ * summoner; when the weapon comes out, the summoner sends the sword to the right hand with a
+ * flash. A big, broad, shining blade of our own design. Stowed, only the summoner box shows at
+ * the hip.
+ */
+function TrinixSword({ out }: { out: boolean }) {
+  return out ? (
+    <g className="hj-fweapon drawn hj-trinix-sword" data-weapon-kind="trinix-sword">
+      <circle
+        className="hj-trinix-summon"
+        cx="144"
+        cy="156"
+        r="26"
+        fill="none"
+        stroke="#ffd23f"
+        strokeWidth="4"
+      />
+      <g transform="rotate(15 144 156)">
+        <path d="M144 0L166 24V148H122V24Z" fill="#7ff3ff" opacity=".3" />
+        <path
+          d="M144 4L162 26V146H126V26Z"
+          fill="#f2feff"
+          stroke="#2f8fd8"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+        <path d="M144 12V144" stroke="#7fd8ff" strokeWidth="4" />
+        <path
+          d="M134 122l10-12 10 12M134 100l10-12 10 12"
+          fill="none"
+          stroke="#ffd23f"
+          strokeWidth="3"
+        />
+        <rect
+          x="116"
+          y="144"
+          width="56"
+          height="9"
+          rx="3"
+          fill={GOLD}
+          stroke={GOLD_DARK}
+          strokeWidth="2"
+        />
+        <circle cx="144" cy="148.5" r="5" fill="#3f6fd1" stroke="#e9fbff" strokeWidth="1.5" />
+        <rect x="139" y="152" width="10" height="16" rx="3" fill="#1b2f6b" />
+        <circle cx="144" cy="171" r="4" fill={GOLD} stroke={GOLD_DARK} strokeWidth="1.5" />
+      </g>
+      <Spark x={196} y={26} r={6} delay="0s" />
+      <Spark x={186} y={64} r={7} delay=".3s" />
+      <Spark x={176} y={102} r={6} delay=".6s" />
+      <Spark x={170} y={130} r={5} delay=".15s" />
+    </g>
+  ) : (
+    <g className="hj-fweapon stowed hj-trinix-summoner" data-weapon-kind="trinix-summoner">
+      <rect
+        x="146"
+        y="112"
+        width="20"
+        height="28"
+        rx="4"
+        fill="#24489e"
+        stroke={OUTLINE}
+        strokeWidth="2"
+      />
+      <path d="M156 116v16M151 128h10" stroke={GOLD} strokeWidth="2.5" strokeLinecap="round" />
+      <circle className="hj-fsiren blue" cx="156" cy="136" r="2" fill="#7fe3ff" />
+    </g>
+  );
+}
+
 function Weapon({ m, out }: { m: RobotSpecies; out: boolean }) {
   if (m.family === "police") {
     return out ? (
@@ -919,7 +1002,7 @@ export function FusedRobotArt({
               <g transform={MIRROR}>
                 <Arm m={armsM} grade={g1} side="r" />
               </g>
-              <Weapon m={armsM} out={weaponOut} />
+              {trinity ? <TrinixSword out={weaponOut} /> : <Weapon m={armsM} out={weaponOut} />}
             </g>
           </g>
         </g>
