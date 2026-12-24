@@ -720,6 +720,88 @@ function TrinixSword({ out }: { out: boolean }) {
   );
 }
 
+/** 트리니X's wing (Hyunjun, 2026-12-24: "it has wings and the bus shows"): a big white wing
+ * with a row of bus windows along it and siren lamps at the tips. Our own shape. */
+function TrinixWingHalf() {
+  return (
+    <g data-trinix-part="wing">
+      <path
+        d="M82 92L4 50L18 90L8 122L80 130z"
+        fill="#f4f8fb"
+        stroke={OUTLINE}
+        strokeWidth="4"
+        strokeLinejoin="round"
+      />
+      <path d="M78 100L22 74L18 92L76 114z" fill="#24489e" stroke={OUTLINE} strokeWidth="2" />
+      <g fill="#bfe6ff">
+        <rect x="62" y="96" width="9" height="7" rx="1.5" transform="rotate(25 66 100)" />
+        <rect x="48" y="89" width="9" height="7" rx="1.5" transform="rotate(25 52 93)" />
+        <rect x="34" y="83" width="9" height="7" rx="1.5" transform="rotate(25 38 87)" />
+      </g>
+      <circle className="hj-fsiren red" cx="8" cy="54" r="5" fill="#ff5d5d" />
+      <circle className="hj-fsiren blue" cx="12" cy="118" r="5" fill="#5d9bff" />
+    </g>
+  );
+}
+
+/** The stand on 트리니X's back that reaches down to the ground behind its legs (Hyunjun,
+ * 2026-12-24). Drawn first, so the body stands in front of it. */
+function TrinixBackStand() {
+  return (
+    <g data-trinix-part="back-stand">
+      <path d="M92 128h16l6 66h-28z" fill="#8d98a3" stroke={OUTLINE} strokeWidth="3" />
+      <rect
+        x="66"
+        y="192"
+        width="68"
+        height="9"
+        rx="4"
+        fill="#5b6670"
+        stroke={OUTLINE}
+        strokeWidth="2.5"
+      />
+      <circle cx="100" cy="150" r="4" fill={GOLD} stroke={GOLD_DARK} strokeWidth="1.5" />
+    </g>
+  );
+}
+
+/** 트리니X's chest (Hyunjun, 2026-12-24): a big X across the chest in place of the police star,
+ * and a rainbow gem in the middle with "YX" written on it. */
+function TrinixChest({ gemId }: { gemId: string }) {
+  return (
+    <g data-trinix-part="chest">
+      <rect x="80" y="92" width="40" height="26" rx="6" fill="#bfe6ff" />
+      <g stroke={OUTLINE} strokeWidth="9" strokeLinecap="round">
+        <path d="M78 88L122 136M122 88L78 136" />
+      </g>
+      <g stroke="#f4f8fb" strokeWidth="5" strokeLinecap="round">
+        <path d="M78 88L122 136M122 88L78 136" />
+      </g>
+      <path
+        data-trinix-part="gem"
+        d="M100 97l13 7.5v15L100 127l-13-7.5v-15z"
+        fill={`url(#${gemId})`}
+        stroke={OUTLINE}
+        strokeWidth="2.5"
+      />
+      <text
+        x="100"
+        y="115.5"
+        textAnchor="middle"
+        fontSize="11"
+        fontWeight="900"
+        fontFamily="system-ui, sans-serif"
+        fill="#ffffff"
+        stroke={OUTLINE}
+        strokeWidth="2.5"
+        paintOrder="stroke"
+      >
+        YX
+      </text>
+    </g>
+  );
+}
+
 /** Light that spreads out behind 트리니X while its two swords are out. */
 function TrinixRays() {
   return (
@@ -940,6 +1022,7 @@ export function FusedRobotArt({
   const legGrade = stage === 3 ? (grades[2] ?? 0) : g0;
   const glowId = `hjfg-${uid}`;
   const auraId = `hjfa-${uid}`;
+  const gemId = `hjfgem-${uid}`;
   const scale = stage === 3 ? "translate(100 200) scale(1.25) translate(-100 -200)" : undefined;
 
   return (
@@ -964,6 +1047,14 @@ export function FusedRobotArt({
           <stop offset="0" stopColor="#ffffff" />
           <stop offset="1" stopColor="#7ff3ff" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={gemId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ff5d5d" />
+          <stop offset=".2" stopColor="#ffb347" />
+          <stop offset=".4" stopColor="#ffe45c" />
+          <stop offset=".6" stopColor="#5ee08a" />
+          <stop offset=".8" stopColor="#5d9bff" />
+          <stop offset="1" stopColor="#a66bff" />
+        </linearGradient>
         <radialGradient id={auraId}>
           <stop offset="0" stopColor="#fff6b8" stopOpacity=".9" />
           <stop offset=".55" stopColor="#ffe27a" stopOpacity=".55" />
@@ -984,12 +1075,11 @@ export function FusedRobotArt({
       <g transform={scale}>
         <g className="hj-fbody">
           {trinity && weaponOut && <TrinixRays />}
+          {trinity && <TrinixBackStand />}
           {stage === 3 && (
             <g className="hj-fpart hj-fpart-wings">
-              <WingHalf m={legsM} />
-              <g transform={MIRROR}>
-                <WingHalf m={legsM} />
-              </g>
+              {trinity ? <TrinixWingHalf /> : <WingHalf m={legsM} />}
+              <g transform={MIRROR}>{trinity ? <TrinixWingHalf /> : <WingHalf m={legsM} />}</g>
             </g>
           )}
           {stage === 2 && (
@@ -1012,6 +1102,7 @@ export function FusedRobotArt({
           </g>
           <g className="hj-fpart hj-fpart-torso">
             <Torso m={core} grade={g0} glowId={glowId} />
+            {trinity && <TrinixChest gemId={gemId} />}
           </g>
           <g className="hj-fpart hj-fpart-head">
             <Head m={core} grade={g0} />
