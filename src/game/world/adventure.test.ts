@@ -155,7 +155,7 @@ test("planned places are named gates that never launch anything and keep their d
   const planned = PORTALS.filter(isPlannedPortal);
   assert.deepEqual(
     planned.map((g) => g.name),
-    ["박물관", "로봇 기지", "개구리 코인별", "대형 수조", "펭귄 얼음 깨기"],
+    ["박물관", "로봇 기지", "펭귄 얼음 깨기"],
   );
   for (const g of planned) {
     assert.ok(!("target" in g) && !("game" in g), g.id);
@@ -170,11 +170,30 @@ test("planned places are named gates that never launch anything and keep their d
   // The playable gates: the old six plus the roller coaster, which opens its arcade game.
   assert.deepEqual(
     PORTALS.filter((g) => !isPlannedPortal(g)).map((g) => g.id),
-    ["house", "runner", "farm", "treasure", "stars", "fishing", "coaster"],
+    [
+      "house",
+      "runner",
+      "farm",
+      "treasure",
+      "stars",
+      "fishing",
+      "coaster",
+      "frog-coins",
+      "aquarium",
+    ],
   );
   const coaster = PORTALS.find((g) => g.id === "coaster")!;
   assert.ok("arcade" in coaster && isArcadeKey(coaster.arcade));
   for (const other of PORTALS)
     if (other.id !== "coaster")
       assert.ok(Math.hypot(coaster.x - other.x, coaster.y - other.y) > 300);
+});
+
+test("frog and aquarium gates launch their own playable activities and are reachable", () => {
+  for (const id of ["frog-coins", "aquarium"] as const) {
+    const gate = PORTALS.find((p) => p.id === id)!;
+    assert.equal(isPlannedPortal(gate), false);
+    assert.equal("game" in gate ? gate.game : null, id);
+    assert.equal(nearestPortal(gate)?.id, id);
+  }
 });

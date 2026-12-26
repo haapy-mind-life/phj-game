@@ -46,16 +46,14 @@ export const PORTALS = [
     name: "개구리 코인별",
     x: 1860,
     y: 1440,
-    status: "planned",
-    note: "개구리와 코인·별 모으기",
+    game: "frog-coins",
   },
   {
     id: "aquarium",
     name: "대형 수조",
     x: 2600,
     y: 1400,
-    status: "planned",
-    note: "낚은 물고기를 키우는 곳",
+    game: "aquarium",
   },
   {
     id: "penguin-ice",
@@ -246,7 +244,7 @@ export function actMini(g: Mini) {
   g.cooldown = 0.8;
   if (g.cursor >= 0.32 && g.cursor <= 0.68) {
     g.score++;
-    g.feedback = "잡았다! 물고기 친구를 다시 보내줬어.";
+    g.feedback = "잡았다! 대형 수조에서 물고기 친구를 만나자.";
   } else g.feedback = "조금만 기다렸다가 초록색에서 눌러 봐!";
   if (g.score >= 5) g.phase = "won";
 }
