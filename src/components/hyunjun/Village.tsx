@@ -113,6 +113,8 @@ import {
 } from "@/game/world/world-events";
 import { Shell } from "./Shell";
 import { MiniGame } from "./MiniGame";
+import { FrogCoins } from "./FrogCoins";
+import { Aquarium } from "./Aquarium";
 import { useMovement } from "./useMovement";
 import { Joystick } from "./Joystick";
 import { VILLAGES } from "@/game/world/villages";
@@ -134,7 +136,7 @@ export function Village() {
   const diveReturn = useRef({ driving: false });
   const [pos, setPos] = useState<Point>(() => ({ ...returnPosition }));
   const [size, setSize] = useState({ w: 960, h: 600 });
-  const [mini, setMini] = useState<MiniKind | null>(null);
+  const [mini, setMini] = useState<MiniKind | "frog-coins" | "aquarium" | null>(null);
   const [drawing, setDrawing] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [message, setMessage] = useState("오늘은 어디로 가볼까? 길을 따라 걸어가 봐!");
@@ -801,6 +803,16 @@ export function Village() {
     returnPosition = arrival;
     setMapOpen(false);
     setMessage(words);
+  };
+  const openLakeGame = (game: "frog-coins" | "aquarium" | "fishing") => {
+    const gate = PORTALS.find((p) => p.id === game)!;
+    travelTo({ x: gate.x, y: gate.y }, gate.name + "에 도착했어!");
+    setMini(game);
+  };
+  const closeMini = () => {
+    setMini(null);
+    setMessage("잘 놀았어! 이번에는 다른 곳도 가볼까?");
+    viewport.current?.focus();
   };
   const livingActionLabel =
     mission && !mission.done && region === "village" && !living.interior
@@ -1533,6 +1545,9 @@ export function Village() {
               마을을 누르면 바로 여행! 세계의 동서·남북 끝이 이어져요. 30개 마을을 탐험해 봐!
             </small>
             <div className="adv-destinations">
+              <button onClick={() => openLakeGame("frog-coins")}>🐸 개구리 코인별</button>
+              <button onClick={() => openLakeGame("fishing")}>🎣 호숫가 낚시</button>
+              <button onClick={() => openLakeGame("aquarium")}>🐠 대형 수조</button>
               <button
                 onClick={() => {
                   travelTo(
@@ -1885,16 +1900,18 @@ export function Village() {
           }}
         />
       )}
-      {mini && (
+      {mini === "frog-coins" ? (
+        <FrogCoins onClose={closeMini} />
+      ) : mini === "aquarium" ? (
+        <Aquarium onClose={closeMini} onOpenFishing={() => openLakeGame("fishing")} />
+      ) : mini ? (
         <MiniGame
+          key={mini}
           kind={mini}
-          onClose={() => {
-            setMini(null);
-            setMessage("잘 놀았어! 이번에는 다른 곳도 가볼까?");
-            viewport.current?.focus();
-          }}
+          onClose={closeMini}
+          onOpenAquarium={() => openLakeGame("aquarium")}
         />
-      )}
+      ) : null}
     </Shell>
   );
 }

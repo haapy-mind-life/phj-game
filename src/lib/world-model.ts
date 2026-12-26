@@ -5,6 +5,7 @@ import {
   normalizeArcadeBest,
   type ArcadeKey,
 } from "../game/play/arcade.ts";
+import { frogReward } from "../game/play/minis/frog-coins.ts";
 import { ROOM_RUN_REWARD } from "../game/play/room-escape.ts";
 import {
   CARS,
@@ -177,6 +178,7 @@ export type GameState = {
   friendship: Record<FriendId, number>;
   animals: Record<AnimalId, AnimalState>;
   settledRuns: string[];
+  aquariumFish: number;
   miniBest: Record<"treasure" | "stars" | "fishing" | "constellation" | "peanuts", number>;
   /** Best score per arcade minigame (/mini/$game); same session list as settledMinis. */
   arcadeBest: Record<ArcadeKey, number>;
@@ -282,6 +284,7 @@ export function migrateSave(input: unknown): GameState {
           .slice(-200)
       : [],
     roomEscapeBest: finite(raw["roomEscapeBest"], 0, 3),
+    aquariumFish: finite(raw["aquariumFish"]),
     miniBest: {
       peanuts: finite(object(raw["miniBest"])["peanuts"], 0, 8),
       constellation: finite(object(raw["miniBest"])["constellation"], 0, 6),
@@ -405,6 +408,7 @@ export type WorldAction =
       game: "treasure" | "stars" | "fishing" | "constellation" | "peanuts";
       score: number;
     }
+  | { type: "settle-frog"; id: string; coins: number; stars: number }
   | { type: "settle-arcade"; id: string; game: ArcadeKey; score: number }
   | { type: "plant"; index: number; crop: CropId }
   | { type: "water" | "harvest"; index: number }
@@ -627,6 +631,22 @@ export function reduceWorld(state: GameState, action: WorldAction): GameState {
       settledActivities: [...state.settledActivities, action.id].slice(-200),
     };
   }
+  if (action.type === "settle-frog") {
+    const reward = frogReward(action.coins, action.stars);
+    if (
+      !reward ||
+      typeof action.id !== "string" ||
+      !action.id.startsWith("frog-") ||
+      action.id.length >= 160 ||
+      state.settledMinis.includes(action.id)
+    )
+      return state;
+    return {
+      ...state,
+      money: Math.min(1e12, state.money + reward),
+      settledMinis: [...state.settledMinis, action.id].slice(-50),
+    };
+  }
   if (action.type === "settle-mini") {
     const limits = { treasure: 6, stars: 18, fishing: 5, constellation: 6, peanuts: 8 };
     if (
@@ -648,6 +668,8 @@ export function reduceWorld(state: GameState, action: WorldAction): GameState {
           score * multiplier +
           (score === limits[action.game] ? REWARDS.miniCompletion : 0),
       ),
+      aquariumFish:
+        action.game === "fishing" ? Math.min(1e12, state.aquariumFish + score) : state.aquariumFish,
       miniBest: { ...state.miniBest, [action.game]: Math.max(state.miniBest[action.game], score) },
       settledMinis: [...state.settledMinis, action.id].slice(-50),
     };

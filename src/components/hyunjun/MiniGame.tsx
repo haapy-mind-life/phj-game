@@ -20,11 +20,19 @@ const INFO = {
   },
   fishing: {
     name: "호숫가 낚시",
-    rule: "찌가 초록색 구간에 들어오면 낚기 버튼을 톡! 45초 안에 5마리를 만나봐.",
+    rule: "찌가 초록색 구간에 들어오면 낚기 버튼을 톡! 낚은 물고기는 대형 수조로 데려가요.",
     goal: 5,
   },
 };
-export function MiniGame({ kind, onClose }: { kind: MiniKind; onClose: () => void }) {
+export function MiniGame({
+  kind,
+  onClose,
+  onOpenAquarium,
+}: {
+  kind: MiniKind;
+  onClose: () => void;
+  onOpenAquarium?: () => void;
+}) {
   const identity = usePlayerIdentity();
   const { state, dispatch, getState } = useGame();
   const game = useRef(newMini(kind));
@@ -96,6 +104,12 @@ export function MiniGame({ kind, onClose }: { kind: MiniKind; onClose: () => voi
     return () => cancelAnimationFrame(raf);
   }, [started, paused, state.companions.length]);
   const g = game.current;
+  const leaveFishing = (next: () => void) => {
+    if (kind === "fishing" && started && g.score > 0) {
+      dispatch({ type: "settle-mini", id: id.current, game: kind, score: g.score });
+    }
+    next();
+  };
   useEffect(() => {
     if (!started || g.phase === "playing" || reward !== null) return;
     const before = getState().money;
@@ -127,7 +141,7 @@ export function MiniGame({ kind, onClose }: { kind: MiniKind; onClose: () => voi
             <small>친구와 함께 놀자</small>
             <h2 id="mini-title">{info.name}</h2>
           </div>
-          <button onClick={onClose}>월드로 돌아가기</button>
+          <button onClick={() => leaveFishing(onClose)}>월드로 돌아가기</button>
         </header>
         <p>{info.rule}</p>
         <div className="adv-game-hud">
@@ -136,6 +150,12 @@ export function MiniGame({ kind, onClose }: { kind: MiniKind; onClose: () => voi
           </b>
           <span>남은 시간 {Math.ceil(g.time)}초</span>
           <span>최고 {state.miniBest[kind]}</span>
+          {kind === "fishing" && (
+            <span>🐟 수조에 {state.aquariumFish.toLocaleString("ko-KR")}마리</span>
+          )}
+          {kind === "fishing" && onOpenAquarium && (
+            <button onClick={() => leaveFishing(onOpenAquarium)}>대형 수조 가기</button>
+          )}
           {state.companions.length > 0 && (
             <span>
               함께 {state.companions.length}명 · 친구 도움 {g.assisted}/2
@@ -230,8 +250,11 @@ export function MiniGame({ kind, onClose }: { kind: MiniKind; onClose: () => voi
               <span>
                 {g.score}개 · 별코인 +{reward ?? 0}
               </span>
+              {kind === "fishing" && onOpenAquarium && (
+                <button onClick={() => leaveFishing(onOpenAquarium)}>물고기 수조로 데려가기</button>
+              )}
               <button onClick={start}>한 번 더!</button>
-              <button onClick={onClose}>월드로 돌아가기</button>
+              <button onClick={() => leaveFishing(onClose)}>월드로 돌아가기</button>
             </div>
           ) : paused ? (
             <div className="adv-overlay">
