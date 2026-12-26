@@ -7,6 +7,8 @@ import {
   LEGEND_QUAD_SWORD,
   LEGEND_ROCKET_SWORD,
   LEGEND_TRIO,
+  POLICE_TRIO,
+  POLICE_TRIO_SWORD,
   CARD_USES_TO_UNLOCK,
   MAX_FUSION,
   MAX_GRADE,
@@ -19,6 +21,7 @@ import {
   isLegendId,
   isLegendQuad,
   isLegendTrio,
+  isPoliceTrio,
   isRobotId,
   isRocketPair,
   isRosterId,
@@ -104,7 +107,13 @@ export function normalizeRobots(input: unknown): RobotProgress {
   // it. Later starters, including Blue Cabi, do not inherit that grade.
   if (watchGrade > 0)
     for (const robot of ROBOTS)
-      if (robot.starter && !robot.summonOnly && !isRosterId(robot.id) && !isDuoId(robot.id))
+      if (
+        robot.starter &&
+        !robot.summonOnly &&
+        !isRosterId(robot.id) &&
+        !isDuoId(robot.id) &&
+        !POLICE_TRIO.includes(robot.id)
+      )
         out.cards[robot.id] ??= { uses: 0, grade: watchGrade };
   // A full card always owns what it opens, even if an older save lost the unlocked card.
   for (const robot of ROBOTS)
@@ -200,6 +209,8 @@ export const isSpecialFusion = (ids: readonly RobotSpeciesId[]) =>
 export const isLegendFusion = (ids: readonly RobotSpeciesId[]) => isLegendTrio(ids);
 /** Emblus + Rocket + Rocket X + Tira: the 4단 전설 합체 (Hyunjun, 2026-12-22). */
 export const isQuadFusion = (ids: readonly RobotSpeciesId[]) => isLegendQuad(ids);
+/** Blue Cabi + Police Truck + Police Bus: 트리니X (Hyunjun, 2026-12-23). */
+export const isTrinityFusion = (ids: readonly RobotSpeciesId[]) => isPoliceTrio(ids);
 /** Emblus is always the body; Tira is the chest, and/or Rocket and Rocket X are the arms. */
 export const fusionOrder = (ids: readonly RobotSpeciesId[]): RobotSpeciesId[] =>
   isSpecialFusion(ids)
@@ -208,16 +219,25 @@ export const fusionOrder = (ids: readonly RobotSpeciesId[]): RobotSpeciesId[] =>
       ? [...LEGEND_TRIO]
       : isQuadFusion(ids)
         ? [...LEGEND_QUAD]
-        : [...ids];
+        : isTrinityFusion(ids)
+          ? [...POLICE_TRIO]
+          : [...ids];
 /** The pairs and trios that roster and rocket robots may form. Everything else is generic. */
 const FIXED_TEAMS: readonly (readonly RobotSpeciesId[])[] = [
   ["rb-tira", "rb-emblus"],
   ["rb-rocket", "rb-rocket-x"],
   LEGEND_TRIO,
   LEGEND_QUAD,
+  POLICE_TRIO,
 ];
 const pickable = (p: RobotProgress, id: RobotSpeciesId) =>
   isRobotId(id) && !robotById(id).summonOnly && isWatchCardAvailable(p, id);
+/** Blue Cabi is summon-only, except as the body of 트리니X. */
+const fusionPickable = (p: RobotProgress, id: RobotSpeciesId) =>
+  pickable(p, id) || (POLICE_TRIO.includes(id) && isWatchCardAvailable(p, id));
+/** Robots that join only their fixed team: Tira, Emblus, the rockets and Blue Cabi. */
+const isFixedMember = (id: RobotSpeciesId) =>
+  isRosterId(id) || isDuoId(id) || (isRobotId(id) && !!robotById(id).summonOnly);
 /**
  * Can the watch add `id` to the robots already picked for a 2·3 fusion? Generic robots mix
  * freely; Tira, Emblus and the rockets only build up one of their fixed teams. Only the 4단 합체
@@ -228,7 +248,7 @@ export function canPickForFusion(picks: readonly RobotSpeciesId[], id: RobotSpec
   const next = [...picks, id];
   const limit = next.every((x) => LEGEND_QUAD.includes(x)) ? LEGEND_QUAD.length : MAX_FUSION;
   if (next.length > limit) return false;
-  const fixed = next.some((x) => isRosterId(x) || isDuoId(x));
+  const fixed = next.some(isFixedMember);
   return !fixed || FIXED_TEAMS.some((team) => next.every((x) => team.includes(x)));
 }
 /** 2 or 3 different robots that are all in the watch. The rockets fuse only with each other,
@@ -238,10 +258,13 @@ export const validFusion = (p: RobotProgress, ids: readonly RobotSpeciesId[]) =>
   ids.length >= 2 &&
   (ids.length <= MAX_FUSION || isQuadFusion(ids)) &&
   new Set(ids).size === ids.length &&
-  ids.every((id) => pickable(p, id)) &&
+  ids.every((id) => fusionPickable(p, id)) &&
   (isQuadFusion(ids) ||
     isLegendFusion(ids) ||
-    ((isRocketPair(ids) || !ids.some(isDuoId)) && (isSpecialFusion(ids) || !ids.some(isRosterId))));
+    isTrinityFusion(ids) ||
+    (!ids.some((id) => robotById(id).summonOnly) &&
+      (isRocketPair(ids) || !ids.some(isDuoId)) &&
+      (isSpecialFusion(ids) || !ids.some(isRosterId))));
 /** The giant (대왕 로봇): any 3 to 15 different robots in the watch, legends and pairs included. */
 export const validGiantFusion = (p: RobotProgress, ids: readonly RobotSpeciesId[]) =>
   ids.length >= GIANT_MIN &&
@@ -273,10 +296,18 @@ export function recordFusion(
 export const LEGEND_BONUS = 3;
 /** The 4단 합체 adds 4 on top of its members. */
 export const LEGEND_QUAD_BONUS = 4;
+/** 트리니X is very strong (Hyunjun's words): it adds 5 on top of its members. */
+export const POLICE_TRIO_BONUS = 5;
 /** Each robot in the team adds its strength; upgraded robots hit harder. */
 export const teamPower = (p: RobotProgress, team: readonly RobotSpeciesId[]) =>
   team.reduce((sum, id) => sum + 1 + gradeOf(p, id), 0) +
-  (isLegendFusion(team) ? LEGEND_BONUS : isQuadFusion(team) ? LEGEND_QUAD_BONUS : 0);
+  (isLegendFusion(team)
+    ? LEGEND_BONUS
+    : isQuadFusion(team)
+      ? LEGEND_QUAD_BONUS
+      : isTrinityFusion(team)
+        ? POLICE_TRIO_BONUS
+        : 0);
 /** The giant's fist reaches far but does not grow without end. */
 export const GIANT_FIST: Weapon = {
   name: "대왕 주먹",
@@ -288,6 +319,7 @@ export const GIANT_FIST: Weapon = {
 export function teamWeapon(team: readonly RobotSpeciesId[], giant = isGiantTeam(team)): Weapon {
   if (giant) return GIANT_FIST;
   if (isQuadFusion(team)) return LEGEND_QUAD_SWORD;
+  if (isTrinityFusion(team)) return POLICE_TRIO_SWORD;
   if (isSpecialFusion(team)) return ANTIDOTE_SWORD;
   if (isLegendFusion(team)) return LEGEND_ROCKET_SWORD;
   const arms = robotById(team[1] ?? team[0]!);

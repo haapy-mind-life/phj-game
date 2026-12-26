@@ -1193,6 +1193,7 @@ export function Village() {
                       facing={1}
                       dualCountdown={robot.dualCountdown}
                       quadStep={robot.quadStep}
+                      heart={robot.heart}
                       giant={robot.actor.giant === true}
                     />
                   ) : driving ? (
@@ -1675,7 +1676,16 @@ export function Village() {
                   </>
                 ) : robot.actor ? (
                   <>
-                    {robot.dualCountdown || robot.quadStep ? (
+                    {robot.heart ? (
+                      // 트리니X: tap when the three hearts meet in the middle.
+                      <button
+                        className="hj-car-mode hj-fuse-button hj-heart-button"
+                        data-heart-tap
+                        onClick={() => robot.heartTap()}
+                      >
+                        💗 마음 하나로!
+                      </button>
+                    ) : robot.dualCountdown || robot.quadStep ? (
                       // Dual Rocket's 10 s countdown or the 4단 합체 can be stopped; one robot
                       // stays and nothing is lost.
                       <button
@@ -1796,6 +1806,7 @@ export function Village() {
           mode={robot.actor?.mode ?? null}
           onSummon={robot.summon}
           onFuse={robot.fuse}
+          trinixReadyAt={robot.trinixReadyAt}
           onSplit={() => {
             setWatchTab(false);
             robot.split();
