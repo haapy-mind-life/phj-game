@@ -428,3 +428,126 @@
     animation: none;
   }
 }
+/* 트리니X's heart check: three hearts fly in from the sides and meet over the robots' heads. */
+.hj-heart-sync {
+  position: absolute;
+  top: -86px;
+  left: 50%;
+  z-index: 3;
+  width: 180px;
+  height: 70px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.hj-heart-goal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 52px;
+  height: 52px;
+  border: 4px dashed #ff6fa5;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: hj-heart-goal var(--meet) linear both;
+}
+.hj-heart {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 30px;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  animation: var(--meet) linear both;
+}
+.hj-heart.h1 {
+  animation-name: hj-heart-1;
+}
+.hj-heart.h2 {
+  animation-name: hj-heart-2;
+}
+.hj-heart.h3 {
+  animation-name: hj-heart-3;
+}
+@keyframes hj-heart-1 {
+  from {
+    transform: translate(calc(-50% - 80px), -50%);
+  }
+}
+@keyframes hj-heart-2 {
+  from {
+    transform: translate(-50%, calc(-50% - 60px));
+  }
+}
+@keyframes hj-heart-3 {
+  from {
+    transform: translate(calc(-50% + 80px), -50%);
+  }
+}
+@keyframes hj-heart-goal {
+  0%,
+  85% {
+    border-color: #ff6fa5;
+    box-shadow: none;
+  }
+  100% {
+    border-color: #ffd23f;
+    box-shadow: 0 0 18px #ffd23f;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hj-heart {
+    animation-timing-function: steps(5, end);
+  }
+}
+/* 트리니X's sword: a summon flash at the hand and twinkling sparkles along the blade. */
+.hj-fused .hj-trinix-summon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hj-trinix-summon 0.6s ease-out both;
+}
+.hj-fused .hj-trinix-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hj-trinix-twinkle 1.2s ease-in-out infinite;
+}
+@keyframes hj-trinix-summon {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+@keyframes hj-trinix-twinkle {
+  0%,
+  100% {
+    transform: scale(0.5);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hj-fused .hj-trinix-summon,
+  .hj-fused .hj-trinix-spark {
+    animation: none;
+  }
+}
+.hj-fused .hj-trinix-rays {
+  transform-origin: 100px 110px;
+  animation: hj-trinix-rays 6s linear infinite;
+}
+@keyframes hj-trinix-rays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hj-fused .hj-trinix-rays {
+    animation: none;
+  }
+}

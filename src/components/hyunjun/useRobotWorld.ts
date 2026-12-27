@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isWalkable, type Point } from "@/game/world/adventure";
 import {
+  TRINIX_HEART_TIMEOUT_MS,
+  TRINIX_RECHARGE_MS,
+  judgeHeartTap,
+  trinixReady,
+  trinixSecondsLeft,
+  type HeartJudge,
+} from "@/game/robot/trinix-heart";
+import {
   BATTLE_RANGE,
   FOLLOW_GAP,
   GRADES,
@@ -23,6 +31,7 @@ import {
   LEGEND_QUAD_STEPS,
   LEGEND_QUAD_STEP_MS,
   LEGEND_TRIO_NAME,
+  POLICE_TRIO_NAME,
   isRocketPair,
   robotById,
   type RobotMissionMode,
@@ -38,6 +47,7 @@ import {
   isLegendFusion,
   isQuadFusion,
   isSpecialFusion,
+  isTrinityFusion,
   isWatchCardAvailable,
   resolveStrike,
   teamPower,
@@ -119,6 +129,8 @@ export type RobotActor = {
   giant?: boolean | undefined;
   /** The 4단 합체 step (1 to 4) while its four robots lock together. Never saved. */
   quadStep?: number | undefined;
+  /** 트리니X's heart check: when the three hearts set off. Never saved. */
+  heart?: { startedAt: number } | undefined;
 };
 export type StrikeEffect = { kind: string; from: Point; to: Point; hit: boolean; at: number };
 /** `id` ties delayed mission steps to the mission that started them. */
@@ -214,6 +226,11 @@ export function useRobotWorld({
   const dualSerial = useRef(0);
   const dualLive = useRef(0);
   const [dualNow, setDualNow] = useState(0);
+  // 트리니X: when the last try started (won or failed). Its energy fills again from there. Not
+  // saved: a reload starts full.
+  const [trinixTriedAt, setTrinixTriedAt] = useState<number | null>(null);
+  // The heart check that is running, if any; a tap or the timeout settles it exactly once.
+  const heartLive = useRef<{ startedAt: number; ids: RobotSpeciesId[] } | null>(null);
   const live = useRef({ pos, facing, actor, mission, robots });
   live.current = { pos, facing, actor, mission, robots };
   const later = (ms: number, fn: () => void) => {
@@ -248,6 +265,7 @@ export function useRobotWorld({
     (words?: string) => {
       clearTimers();
       fusedThisSummon.current = false;
+      heartLive.current = null;
       setActor(null);
       setDamage(0);
       setWeaponOut(false);
@@ -378,10 +396,18 @@ export function useRobotWorld({
       fuseRockets();
       return;
     }
+    if (!giant && isTrinityFusion(picked) && !trinixReady(Date.now(), trinixTriedAt)) {
+      message(
+        `트리니X 에너지가 아직 다 안 찼어! 🔋 ${trinixSecondsLeft(Date.now(), trinixTriedAt)}초 뒤에 다시 해 봐.`,
+      );
+      setWatchOpen(false);
+      return;
+    }
     const ids = giant ? [...picked] : fusionOrder(picked);
     const special = !giant && isSpecialFusion(ids);
     const legend = !giant && isLegendFusion(ids);
     const quad = !giant && isQuadFusion(ids);
+    const trinity = !giant && isTrinityFusion(ids);
     for (const id of ids) dispatch({ type: "robot-meet", id });
     clearTimers();
     // The first fusion of a summon adds the members' energy; later ones keep the energy the
@@ -394,6 +420,10 @@ export function useRobotWorld({
     const center = actor?.mode === "ride" ? pos : (actor?.pos ?? fresh);
     if (quad) {
       fuseQuad(ids, center);
+      return;
+    }
+    if (trinity) {
+      startHeart(ids, center);
       return;
     }
     setActor({
@@ -464,6 +494,84 @@ export function useRobotWorld({
         `4단 합체 완성! ${LEGEND_QUAD_NAME}가 ${teamWeapon(ids).name}을 들었어 ⭐ 힘 ${teamPower(robots, ids)}`,
       );
     });
+  };
+  /**
+   * 트리니X only fuses when the three hearts become one (Hyunjun, 2026-12-23): the hearts fly to
+   * the middle and a tap when they meet wins. Starting a try empties 트리니X's energy at once.
+   */
+  const startHeart = (ids: RobotSpeciesId[], center: Point) => {
+    const startedAt = Date.now();
+    setTrinixTriedAt(startedAt);
+    heartLive.current = { startedAt, ids };
+    setActor({
+      team: ids,
+      mode: actor?.mode ?? "ride",
+      phase: "gathering",
+      pos: center,
+      others: ids,
+      form: "robot",
+      giant: false,
+      heart: { startedAt },
+    });
+    setWatchOpen(false);
+    message("마음을 하나로! 하트 세 개가 가운데서 만날 때 💗 버튼을 눌러!");
+    later(TRINIX_HEART_TIMEOUT_MS, () => {
+      if (heartLive.current?.startedAt === startedAt) heartFail("late");
+    });
+  };
+  /** The 💗 button: settles the heart check once. */
+  const heartTap = () => {
+    const h = heartLive.current;
+    if (!h) return;
+    const judge = judgeHeartTap(Date.now() - h.startedAt);
+    if (judge !== "one") {
+      heartFail(judge);
+      return;
+    }
+    heartLive.current = null;
+    clearTimers();
+    const ids = h.ids;
+    setActor((a) => (a?.heart ? { ...a, heart: undefined, phase: "assembling", others: [] } : a));
+    message("마음이 하나가 됐어! 💗 트리니X 합체!");
+    later(ASSEMBLE_MS, () => {
+      dispatch({ type: "robot-fuse", ids, giant: false });
+      setActor((a) => (a ? { ...a, phase: "active" } : a));
+      message(
+        `${POLICE_TRIO_NAME} 완성! 경찰 모자를 쓰고 ${teamWeapon(ids).name}을 들었어 🚓 엄청 강해! 힘 ${teamPower(robots, ids)}`,
+      );
+    });
+  };
+  /** The hearts did not become one (or the try was stopped): the three split, Blue Cabi stays,
+   * nothing is recorded, and the energy spent on the try stays spent. */
+  const heartFail = (why: HeartJudge | "stopped" | "moved") => {
+    if (!heartLive.current) return;
+    heartLive.current = null;
+    clearTimers();
+    setActor((a) =>
+      a?.heart
+        ? {
+            ...a,
+            team: ["rb-bluecabi"],
+            others: ["rb-police-truck", "rb-police-bus"],
+            phase: "returning",
+            form: "robot",
+            giant: false,
+            heart: undefined,
+          }
+        : a,
+    );
+    later(RETURN_MS, () =>
+      setActor((a) => (a?.phase === "returning" ? { ...a, phase: "active", others: [] } : a)),
+    );
+    setDamage(ROBOT_ENERGY - Math.min(energy, ROBOT_ENERGY));
+    const seconds = TRINIX_RECHARGE_MS / 1000;
+    message(
+      why === "moved"
+        ? `이동해서 트리니X 합체를 멈췄어. 에너지는 ${seconds}초 뒤에 다 차.`
+        : why === "stopped"
+          ? `트리니X 합체를 멈췄어. 에너지는 ${seconds}초 뒤에 다 차.`
+          : `실패! ${why === "early" ? "조금 빨랐어." : "조금 늦었어."} 마음이 하나가 안 돼서 다시 분리됐어. 에너지가 다 떨어졌어 🔋 ${seconds}초 뒤에 다시 해 봐!`,
+    );
   };
   /** Stops a 4단 합체 before it is done: Emblus stays, nothing is recorded or lost. */
   const cancelQuad = (words = "4단 합체를 멈췄어! 엠블러스만 남았어. 카드는 그대로야.") => {
@@ -801,6 +909,8 @@ export function useRobotWorld({
       cancelDual("이동해서 듀얼 로켓 합체를 멈췄어. 다시 합체하려면 시계를 열어 봐!");
     // A 4단 합체 doesn't travel either: it stops, and Emblus comes along on its own.
     if (actor?.quadStep) cancelQuad("이동해서 4단 합체를 멈췄어. 다시 합체하려면 시계를 열어 봐!");
+    // A heart check doesn't travel: it stops, and Blue Cabi comes along on its own.
+    if (actor?.heart) heartFail("moved");
     setActor((a) => {
       if (!a) return a;
       if (a.phase !== "transforming") return { ...a, pos: { ...at } };
@@ -851,7 +961,13 @@ export function useRobotWorld({
     /** The 4단 합체 step (1 to 4) while it locks together, otherwise null. */
     quadStep: actor?.quadStep ?? null,
     /** Stops the Dual Rocket countdown or the 4단 합체 in progress. */
-    cancelFusion: () => (actor?.quadStep ? cancelQuad() : cancelDual()),
+    cancelFusion: () =>
+      actor?.heart ? heartFail("stopped") : actor?.quadStep ? cancelQuad() : cancelDual(),
+    /** 트리니X's heart check while it runs, otherwise null. */
+    heart: actor?.heart ?? null,
+    heartTap,
+    /** When 트리니X's energy is full again (0 before the first try). */
+    trinixReadyAt: trinixTriedAt === null ? 0 : trinixTriedAt + TRINIX_RECHARGE_MS,
     mist: mission?.mode === "cure" ? mission.mist : null,
     clearMist,
     busy,
